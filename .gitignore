@@ -2,6 +2,8 @@
 /.next/
 /out/
 /test-results/
+/public/assets/generated/
+/src/data/media.generated.json
 *.tsbuildinfo
 next-env.d.ts
 .env*

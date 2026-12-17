@@ -1,28 +1,35 @@
-export const collections = [
-  {
-    slug: "gfx",
-    title: "GFX",
-    name: "Graphic design",
-    files: ["neon", "neon1", "neon4", "neon5", "neon6", "neon8"].map(
-      (n) => "/assets/creative/gfx/" + n + ".png",
-    ),
-  },
+import manifest from "./media.generated.json";
+export type Asset = {
+  source: string;
+  preview: string;
+  poster: string;
+  video: boolean;
+  width: number;
+  height: number;
+  title: string;
+  description: string;
+  order: number;
+  year: string | number;
+  software: string;
+  featured: boolean;
+};
+export const collections: {
+  slug: string;
+  title: string;
+  name: string;
+  files: Asset[];
+}[] = [
+  { slug: "gfx", title: "GFX", name: "Graphic design", files: manifest.gfx },
   {
     slug: "amv",
     title: "AMV",
     name: "Anime music videos & edits",
-    files: [
-      "brc edit 30fps",
-      "FH6 - You",
-      "let it go",
-      "migu figure",
-      "toyota ae86",
-    ].map((n) => "/assets/creative/amv/" + n + ".mp4"),
+    files: manifest.amv,
   },
   {
     slug: "live2d",
     title: "Live2D",
     name: "Character animation",
-    files: ["/assets/creative/live2d/gwen.mp4"],
+    files: manifest.live2d,
   },
 ];

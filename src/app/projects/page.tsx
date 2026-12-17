@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/section-title";
 import { projects } from "@/data/projects";
 import { Cover, View } from "@/components/work";
 import { PageLink } from "@/components/navigation";
@@ -7,7 +8,7 @@ export const metadata = { title: "Projects" };
 export default function Projects() {
   return (
     <main className="sheet">
-      <p className="section-tag micro">02 / 制作実績</p>
+      <SectionTitle name="projects" />
       <h1 className="display">Projects</h1>
       <div className="cards">
         {projects.map((work) => (

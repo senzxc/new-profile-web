@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/section-title";
 import { PageLink } from "@/components/navigation";
 
 export const metadata = { title: "About me" };
@@ -5,7 +6,7 @@ export const metadata = { title: "About me" };
 export default function About() {
   return (
     <main className="sheet">
-      <p className="section-tag micro">01 / 自己紹介</p>
+      <SectionTitle name="about" />
       <h1 className="display">About me</h1>
       <h2 className="intro">
         I’m Deva Eka Satrio, also known as <em>Senza Serizawa.</em>

@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "media": "node scripts/media.mjs",
+    "dev": "node scripts/media.mjs --dev",
+    "prebuild": "npm run media",
+    "pretypecheck": "npm run media",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
@@ -19,11 +22,14 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "chokidar": "^4.0.3",
     "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   }

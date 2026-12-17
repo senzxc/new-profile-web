@@ -16,6 +16,7 @@ import Lenis from "lenis";
 import { socials } from "@/data/socials";
 import { projects } from "@/data/projects";
 import { collections } from "@/data/creative";
+import { Opening, Bars } from "./opening";
 import { Roll } from "./roll";
 
 const pages = [
@@ -126,6 +127,7 @@ function Cursor() {
           if (!current) gsap.set(node, { x: event.clientX, y: event.clientY });
           if (target !== current) {
             setLabel(target.dataset.cursor!.toUpperCase());
+            node.classList.toggle("on-light", !!target.closest(".contact"));
             current = target;
             node.classList.add("show");
           }
@@ -198,12 +200,11 @@ export function Navigation({ children }: { children: React.ReactNode }) {
 
   useLayoutEffect(() => {
     const modal = dialog.current!;
-    const magnets = Array.from(
-      document.querySelectorAll<HTMLElement>(".menu-button"),
-    );
     function attract(event: PointerEvent) {
       if (event.pointerType !== "mouse" || reduced()) return;
-      for (const button of magnets) {
+      for (const button of document.querySelectorAll<HTMLElement>(
+        ".menu-button,.back",
+      )) {
         const rect = button.getBoundingClientRect();
         const dx = event.clientX - rect.left - rect.width / 2,
           dy = event.clientY - rect.top - rect.height / 2;
@@ -355,6 +356,7 @@ export function Navigation({ children }: { children: React.ReactNode }) {
 
   return (
     <Navigate.Provider value={navigate}>
+      <Opening />
       {children}
       {path !== "/" && (
         <button className="back" aria-label="Back" onClick={back}>
@@ -428,17 +430,12 @@ export function Navigation({ children }: { children: React.ReactNode }) {
         <Cursor />
       </dialog>
       <dialog
-        className="shutter"
+        className="shutter bars"
         ref={screen}
         aria-label="Changing page"
         onCancel={(e) => e.preventDefault()}
       >
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i}>
-            <i className="bright" />
-            <i className="dark" />
-          </div>
-        ))}
+        <Bars />
         <p />
       </dialog>
     </Navigate.Provider>

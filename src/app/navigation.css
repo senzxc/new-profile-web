@@ -1,8 +1,8 @@
 .menu-button {
   position: fixed;
   z-index: 10;
-  top: calc(var(--rail) / 2);
-  right: clamp(14px, 2.4vw, 55px);
+  top: var(--button-y);
+  right: var(--button-x);
   transform: translateY(-50%);
   display: grid;
   align-content: center;
@@ -222,17 +222,17 @@ dialog .cursor-fx svg {
   display: flex;
   color: var(--text);
 }
-.shutter > div {
+.bars > div {
   position: relative;
   flex: 1;
 }
-.shutter i {
+.bars i {
   --closed: 0;
   position: absolute;
   inset: 0 -1px;
 }
-.shutter i::before,
-.shutter i::after {
+.bars i::before,
+.bars i::after {
   content: "";
   position: absolute;
   width: 100%;
@@ -242,13 +242,13 @@ dialog .cursor-fx svg {
   transform-origin: top;
   top: 0;
 }
-.shutter i::after {
+.bars i::after {
   bottom: 0;
   top: auto;
   transform-origin: bottom;
 }
-.shutter .bright::before,
-.shutter .bright::after {
+.bars .bright::before,
+.bars .bright::after {
   background: #796cff;
 }
 .shutter p {
@@ -263,4 +263,25 @@ dialog .cursor-fx svg {
   opacity: 0;
   text-align: center;
   line-height: 1;
+}
+:root {
+  --button-x: clamp(20px, 3vw, 44px);
+  --button-y: calc(var(--rail)/2 + 11px);
+}
+.cursor-fx.on-light svg {
+  fill: #090911;
+  filter: drop-shadow(0 0 2px #fff);
+}
+.cursor-fx.on-light div::after {
+  background: #090911;
+  box-shadow: 0 0 0 1px white;
+}
+.cursor-fx svg,
+.cursor-fx div::after {
+  transition:
+    fill 0.2s,
+    background-color 0.2s;
+}
+.drawer-body {
+  padding-top: max(76px, 9svh);
 }

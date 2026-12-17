@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/section-title";
 import { Hero } from "@/components/hero";
 import { PageLink } from "@/components/navigation";
 import { ProjectList } from "@/components/projects";
@@ -8,13 +9,18 @@ export default function Home() {
     <main id="top">
       <Hero />
       <section className="sheet" id="explore">
-        <h2 className="micro section-tag">01 / About me</h2>
+        <SectionTitle name="about" />
         <Bio />
-        <h2 className="micro section-tag mt-32">02 / Selected projects</h2>
+        <SectionTitle name="selected" space />
         <ProjectList />
         <PageLink href="/projects" label="Show more" className="text-link" />
-        <h2 className="micro section-tag mt-32">03 / Creative</h2>
+        <SectionTitle name="creative" space />
         <Collage />
+        <PageLink
+          href="/creative"
+          label="Explore creative"
+          className="text-link"
+        />
       </section>
       <Contact />
     </main>

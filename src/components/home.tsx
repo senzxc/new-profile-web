@@ -5,15 +5,15 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PageLink, Socials } from "./navigation";
 import { Roll } from "./roll";
-import { Media } from "./media";
-import { collections } from "@/data/creative";
+import { SectionTitle } from "./section-title";
+import { Media, useSelection } from "./media";
+
 import { email } from "@/data/socials";
 
 const paragraphs = [
-  "I’m *Deva*, also known as *Senza*, a developer focused on building websites and applications. My interest in design began with the very first website I built. As I learned CSS, I discovered how much I enjoyed experimenting with layouts, typography, and the small visual details that shape a digital experience.",
-  "I’m currently a seventh-semester university student and an intern at *PT Asuransi Jiwa Syariah Bumiputera*, where I’ve been exploring mobile application development. During my internship, I worked with *Oracle Database* for the first time and deepened my understanding of *Flutter* while developing |, a mobile application for tracking agents.",
-  "Beyond coding, I enjoy expressing my creativity through *graphic design and video editing*, particularly GFX and AMVs. My curiosity has also led me to experiment with augmented reality cameras in Unity, 3D motion tracking in Blender, and character animation in Live2D.",
-  "Whether I’m writing code, refining a design, or bringing an animation to life, I’m always looking for new ways to combine *technology and creativity*.",
+  "I’m *Deva*, also known as *Senza*, a developer with a passion for building websites and applications, with a particular interest in design and interactive experiences.",
+  "Currently a seventh-semester university student, I’m exploring mobile development through my internship at *PT Asuransi Jiwa Syariah Bumiputera*, where I’m developing | using *Flutter* and *Oracle Database*.",
+  "Beyond coding, I enjoy creating GFX, AMVs, and Live2D animations. I’m always looking for new ways to combine *technology and creativity*.",
 ];
 
 export function Bio() {
@@ -49,17 +49,31 @@ export function Bio() {
   );
 }
 
-const [gfx, amv, live] = collections.map((c) => c.files);
-const works = [gfx[0], gfx[5], amv[4], gfx[2], live[0], gfx[4]];
 export function Collage() {
+  const [gfx, amv, live] = useSelection("collage");
+  const works = [gfx[0], gfx[1], amv[0], gfx[2], live[0], gfx[3]];
   return (
     <div className="collage">
-      {works.map((src, i) => (
-        <div key={src} data-speed={[12, 21, 38, 19, 29, 13][i]}>
-          <Media src={src} />
+      {works.map((asset, i) => (
+        <div
+          key={i}
+          data-speed={[35, 55, 75, 45, 65, 40][i]}
+          className={asset?.video ? "video-slot" : undefined}
+          style={asset?.video ? {
+            aspectRatio: `${asset.width} / ${asset.height}`,
+            maxWidth: `${(asset.width / asset.height) * 38}cqh`,
+          } : undefined}
+        >
+          <Media asset={asset} />
         </div>
       ))}
-      <PageLink href="/creative" label="Creative" className="collage-link" />
+      <img
+        loading="lazy"
+        className="programmer"
+        src="/assets/improgrammer.png"
+        alt="I am a programmer"
+        data-speed="8"
+      />
     </div>
   );
 }
@@ -81,18 +95,17 @@ export function Contact() {
     window.addEventListener("resize", update);
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      document.querySelectorAll(".reveal p").forEach((p) => {
-        gsap.from(p.querySelectorAll(".word"), {
-          color: "#636471",
-          stagger: 0.04,
-          duration: 0.22,
-          scrollTrigger: {
-            trigger: p,
-            start: "top 85%",
-            end: "bottom 53%",
-            scrub: true,
-          },
-        });
+      gsap.from(".reveal .word", {
+        color: "#636471",
+        stagger: 0.1,
+        duration: 0.1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".reveal",
+          start: "top 80%",
+          end: "bottom 65%",
+          scrub: true,
+        },
       });
       document
         .querySelectorAll<HTMLElement>(".collage [data-speed]")
@@ -103,12 +116,12 @@ export function Contact() {
             { yPercent: y },
             {
               yPercent: -y,
-              ease: "none",
+              ease: "sine.inOut",
               scrollTrigger: {
                 trigger: node.parentElement,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: true,
+                scrub: 0.55 + y / 140,
               },
             },
           );
@@ -136,10 +149,14 @@ export function Contact() {
   }, []);
   return (
     <footer ref={footer} className="contact">
-      <h2 className="micro section-tag">04 / Contact</h2>
+      <SectionTitle name="contact" />
       <div>
         <p>Let’s collaborate.</p>
-        <a href={"mailto:" + email} className="page-link mail">
+        <a
+          data-cursor="Email"
+          href={"mailto:" + email}
+          className="page-link mail"
+        >
           ↳ <Roll text={email} />
         </a>
       </div>

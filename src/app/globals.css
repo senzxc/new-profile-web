@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./navigation.css";
 @import "./content.css";
+@import "./opening.css";
+@import "./viewer.css";
 
 :root {
   --ink: #0a0b13;
@@ -58,35 +60,7 @@ button:focus-visible {
   background: var(--ink);
   border-top: 1px solid var(--line);
 }
-.opening {
-  position: fixed;
-  inset: 0;
-  z-index: 8;
-  visibility: hidden;
-  display: grid;
-  background: var(--ink);
-  place-items: center;
-  font: 700 17px var(--mono);
-  letter-spacing: 0.42em;
-}
-.opening span::after {
-  content: "";
-  display: block;
-  height: 2px;
-  margin-top: 12px;
-  background: var(--accent);
-  transform-origin: left;
-  animation: load 1s ease infinite alternate;
-}
-@keyframes load {
-  from {
-    transform: scaleX(0.1);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.opening + .marquee {
+.marquee:first-child {
   position: sticky;
   top: 0;
   border-top: 0;

@@ -2,7 +2,7 @@
 
 import { Roll } from "./roll";
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 
 function Marquee({ text }: { text: string }) {
@@ -22,59 +22,6 @@ function Marquee({ text }: { text: string }) {
 
 export function Hero() {
   const frame = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const hero = frame.current!;
-    const loader = hero.querySelector<HTMLElement>(".opening")!;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      if (sessionStorage.getItem("senza-entered")) return;
-    } catch {
-      /* Storage may be disabled. */
-    }
-
-    let disposed = false;
-    const ctx = gsap.context(() => {
-      gsap.set(loader, { visibility: "visible" });
-      const reveal = gsap
-        .timeline({ paused: true })
-        .to(loader, { yPercent: -100, duration: 0.58, ease: "power3.inOut" })
-        .from(
-          ".headline span",
-          { yPercent: 25, opacity: 0, duration: 0.52, ease: "power3.out" },
-          0.22,
-        )
-        .from(
-          ".portrait",
-          { opacity: 0, y: 22, duration: 0.55, ease: "power3.out" },
-          0.25,
-        )
-        .from(
-          ".identity p",
-          { opacity: 0, y: 14, stagger: 0.055, duration: 0.38 },
-          0.38,
-        )
-        .set(loader, { visibility: "hidden" });
-      const ready = Promise.allSettled([
-        document.fonts.ready,
-        hero.querySelector("img")!.decode(),
-      ]);
-      const timeout = new Promise((resolve) => setTimeout(resolve, 2500));
-      Promise.race([ready, timeout]).then(() => {
-        if (disposed) return;
-        try {
-          sessionStorage.setItem("senza-entered", "1");
-        } catch {
-          /* Optional. */
-        }
-        reveal.play();
-      });
-    }, hero);
-    return () => {
-      disposed = true;
-      ctx.revert();
-    };
-  }, []);
-
   useEffect(() => {
     const hero = frame.current!;
     const tracks = Array.from(hero.querySelectorAll<HTMLElement>(".track"));
@@ -136,9 +83,6 @@ export function Hero() {
 
   return (
     <section className="hero" ref={frame} aria-label="Introduction">
-      <div className="opening" aria-hidden="true">
-        <span>SENZA</span>
-      </div>
       <Marquee text="Deva Eka Satrio" />
       <div className="stage">
         <div className="sky" aria-hidden="true" />

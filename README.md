@@ -9,7 +9,31 @@ With the server running and Chrome installed, run `npm test` for the browser che
 - Edit descriptions, images, screenshots and repository URLs in [src/data/projects.ts](src/data/projects.ts). Set each project's `github` to its full repository URL to activate the link.
 - Replace [public/ford-academy.svg](public/ford-academy.svg) by setting the Ford entry's `image` to the new public path. Add screenshot paths to its `screenshots` array.
 - Replace [public/portrait.png](public/portrait.png) with a square cutout on a transparent background. For a similar composition, keep the top of the hair near the upper edge and the eyes around 30% down. Apply any redaction to the source image before putting it in `public`.
-- Update gallery paths in [src/data/creative.ts](src/data/creative.ts) and contact links in [src/data/socials.ts](src/data/socials.ts).
+- Edit contact links in [src/data/socials.ts](src/data/socials.ts).
+
+## Creative gallery
+
+Add work to `public/assets/creative/gfx`, `amv` or `live2d`. Use PNG, JPEG, AVIF, WebP or MP4. Only include media intended for public access. The dev server watches these directories. Run `npm run media` for a manual refresh. Production builds regenerate the index before compiling.
+
+[scripts/media.mjs](scripts/media.mjs) uses Sharp and the bundled FFmpeg binary to generate WebP thumbnails, posters and short silent loops. To use another FFmpeg executable, set `FFMPEG_PATH`. Generated files in `public/assets/generated` and the index in `src/data/media.generated.json` are rebuildable. Include the original assets in the build environment. Check for "Skipped" warnings if media is missing.
+
+Optional metadata lives beside each asset. For example, `amv/let it go.json` configures `amv/let it go.mp4`.
+
+```json
+{
+  "title": "Let It Go",
+  "posterTime": 18,
+  "previewStart": 16.5,
+  "previewDuration": 3.5,
+  "featured": true,
+  "visible": true,
+  "order": 1
+}
+```
+
+Times are in seconds. Set `featured` to false to exclude a work from random covers. Set `visible` to false to hide it from the gallery. These settings do not prevent direct access to a public file. GFX descriptions can include `description`, `year` and `software`.
+
+The viewer supports Space (play/pause), M (mute), F (fullscreen), arrow keys (previous/next), and Escape (exit). Original videos are loaded on selection only.
 
 ## Temporary portrait
 
