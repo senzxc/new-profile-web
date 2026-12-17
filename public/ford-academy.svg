@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+<defs>
+<linearGradient id="g" x2=".8" y2="1"><stop stop-color="#c6ecff"/><stop offset="1" stop-color="#6a96ff"/></linearGradient>
+</defs>
+<path fill="url(#g)" d="M0 0H600V400H0Z"/>
+<g transform="rotate(-12 410 220)">
+<rect x="230" y="204" rx="18" width="420" height="270" fill="#294dd8"/>
+<rect x="255" y="231" width="68" height="45" rx="9" fill="#b2bfff"/>
+<path d="M260 349h65m21 0h65m21 0h65m21 0h65" stroke="#aec2ff" stroke-width="9"/>
+<circle cx="546" cy="251" r="22" fill="#aeccff"/>
+<circle cx="518" cy="251" r="22" fill="#fff" opacity=".73"/>
+</g>
+<g fill="#0d2266" font-family="Arial,sans-serif" font-weight="bold" font-size="54" letter-spacing="-2">
+<text x="37" y="83">Ford Digital</text><text x="37" y="138">Academy</text>
+<text x="41" y="188" font-size="16" letter-spacing="3">SPP PAYMENTS</text>
+</g>
+</svg>
