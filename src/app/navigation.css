@@ -1,0 +1,266 @@
+.menu-button {
+  position: fixed;
+  z-index: 10;
+  top: calc(var(--rail) / 2);
+  right: clamp(14px, 2.4vw, 55px);
+  transform: translateY(-50%);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  width: clamp(42px, calc(var(--rail) * 0.72), 70px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f5f5ff;
+  color: var(--ink);
+  transition:
+    color 0.35s,
+    background 0.35s;
+}
+.menu-button span {
+  width: 47%;
+  height: 2.5px;
+  background: currentColor;
+  transition: transform 0.35s;
+}
+.menu-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #a59aff;
+  border-radius: inherit;
+  clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+  transition: clip-path 0.4s;
+}
+.menu-button:not(.close):hover::before {
+  clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+}
+.menu-button:not(.close):hover span:nth-child(2) {
+  transform: scaleX(0.65);
+}
+.menu-button {
+  translate: calc(var(--mx, 0px) * 0.36) calc(var(--my, 0px) * 0.36);
+  transition:
+    translate 0.28s,
+    color 0.3s;
+}
+.menu-button span {
+  translate: calc(var(--mx, 0px) * 0.32) calc(var(--my, 0px) * 0.32);
+  transition:
+    translate 0.16s,
+    transform 0.35s;
+}
+.close {
+  position: absolute;
+  background: transparent;
+  color: var(--ink);
+  gap: 0;
+}
+.close::before {
+  display: none;
+}
+.close:hover {
+  color: #7654ec;
+}
+.close span {
+  height: 1.5px;
+}
+.drawer .social-links {
+  gap: 12px 20px;
+}
+.drawer-body {
+  padding-top: max(64px, 9svh);
+}
+.close span:first-child {
+  transform: translateY(0.75px) rotate(45deg);
+}
+.close span:last-child {
+  transform: translateY(-0.75px) rotate(-45deg);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  background: none;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+dialog::backdrop {
+  background: transparent;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background: #03040bc2;
+  backdrop-filter: blur(5px);
+}
+.drawer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(100%, max(420px, 34vw));
+  clip-path: url(#curve);
+  background: #fbfbff;
+  color: var(--ink);
+}
+.drawer-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  height: 100%;
+  overflow-y: auto;
+  padding: 9svh 10% 7svh;
+}
+.drawer-body .micro {
+  color: #666475;
+}
+.page-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25em;
+  transition: color 0.35s;
+}
+.arrow {
+  font-weight: 400;
+  font-size: 0.74em;
+  transition: transform 0.35s;
+  font-family: Arial, sans-serif;
+}
+.page-link:hover .arrow {
+  transform: translate(4px, -4px);
+}
+.page-link:is(:hover, :focus-visible),
+.explore:hover {
+  color: var(--accent);
+}
+.drawer nav .page-link {
+  font-size: clamp(37px, 3.3vw, 48px);
+  letter-spacing: -0.035em;
+  font-weight: 590;
+  border-bottom: 1px solid #0002;
+  padding: 0.15em 0;
+}
+.drawer nav .page-link:hover,
+.drawer [aria-current],
+.socials a:hover {
+  color: #6459da;
+}
+.roll {
+  display: inline-block;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-inline: 0.04em;
+  vertical-align: top;
+}
+.roll > .letter {
+  display: inline-block;
+  white-space: pre;
+  text-shadow: 0 -1.2em currentColor;
+  transition: transform 0.48s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+:is(.page-link, .explore):is(:hover, :focus-visible) .roll > .letter {
+  transform: translateY(100%);
+}
+.cursor-fx {
+  position: fixed;
+  z-index: 22;
+  left: -47px;
+  top: -47px;
+  width: 94px;
+  height: 94px;
+  pointer-events: none;
+}
+.cursor-fx div {
+  transform: scale(0.2);
+  opacity: 0;
+  transition:
+    transform 0.35s,
+    opacity 0.25s;
+  display: grid;
+  place-items: center;
+}
+.cursor-fx.show div {
+  opacity: 1;
+  transform: scale(1);
+}
+.cursor-fx div::after {
+  content: "";
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 0 1px #0002,
+    0 0 14px #18103420;
+}
+.cursor-fx svg {
+  width: 100%;
+  fill: white;
+  font: 700 10px var(--mono);
+  animation: spin 10s linear infinite;
+}
+dialog .cursor-fx svg {
+  fill: #252239;
+  filter: drop-shadow(0 0 2px white);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.shutter[open] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  color: var(--text);
+}
+.shutter > div {
+  position: relative;
+  flex: 1;
+}
+.shutter i {
+  --closed: 0;
+  position: absolute;
+  inset: 0 -1px;
+}
+.shutter i::before,
+.shutter i::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: calc(50% + 1px);
+  transform: scaleY(var(--closed));
+  background: var(--ink);
+  transform-origin: top;
+  top: 0;
+}
+.shutter i::after {
+  bottom: 0;
+  top: auto;
+  transform-origin: bottom;
+}
+.shutter .bright::before,
+.shutter .bright::after {
+  background: #796cff;
+}
+.shutter p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-transform: uppercase;
+  font-size: 8vw;
+  font-weight: 710;
+  letter-spacing: -0.04em;
+  opacity: 0;
+  text-align: center;
+  line-height: 1;
+}
