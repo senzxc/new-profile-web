@@ -1,9 +1,47 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+// Times in seconds. Each distance is a percentage of that layer's width.
+const groups = [
+  { name: "back", distances: [1, 2.5], fade: 0.82, peak: 0.4, decay: 1.3 },
+  { name: "front", distances: [5], fade: 0.54, peak: 0.15, decay: 0.65 },
+];
+
+function createDistortion(
+  stack: HTMLElement,
+  filter: SVGFilterElement,
+  { peak, decay }: (typeof groups)[number],
+) {
+  const grains = filter.querySelector("feDisplacementMap")!;
+  const blur = filter.querySelector("feGaussianBlur")!;
+  const intensity = { value: 0 };
+  return gsap
+    .timeline({
+      paused: true,
+      onStart() {
+        stack.style.filter = `url("#${filter.id}")`;
+      },
+      onUpdate() {
+        grains.setAttribute("scale", String(64 * intensity.value));
+        blur.setAttribute("stdDeviation", String(1.6 * intensity.value));
+      },
+      onComplete() {
+        stack.style.filter = "";
+      },
+    })
+    .to(intensity, { value: 1, duration: peak, ease: "power2.out" })
+    .to(intensity, { value: 0, duration: decay, ease: "sine.inOut" });
+}
 
 export function Portrait() {
   const frame = useRef<HTMLButtonElement>(null);
@@ -11,22 +49,27 @@ export function Portrait() {
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
   const alternate = hover || pinned;
-  const slide = useRef<gsap.core.Timeline>(null);
+  const distortions = useRef<gsap.core.Timeline[]>([]);
+  const previous = useRef(alternate);
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const node = frame.current!;
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      const stack = node.querySelector<HTMLElement>(".portrait-stack")!;
+      const stacks = node.querySelectorAll<HTMLElement>(".portrait-stack");
+      const filters = node.querySelectorAll("filter");
+      distortions.current = groups.map((group, i) =>
+        createDistortion(stacks[i], filters[i], group),
+      );
       const layers = node.querySelectorAll<HTMLElement>(".portrait-layer");
       layers.forEach((layer, i) => {
         const shift = 3 + i * 3;
         gsap.fromTo(
           layer,
-          { yPercent: shift },
+          { "--scroll": `${shift}%` },
           {
-            yPercent: -shift,
+            "--scroll": `-${shift}%`,
             ease: "none",
             scrollTrigger: {
               trigger: node,
@@ -37,62 +80,19 @@ export function Portrait() {
           },
         );
       });
-      const grains = node.querySelector("feDisplacementMap")!;
-      const blur = node.querySelector("feGaussianBlur")!;
-      // Apply the distortion once to the composite, only while sliding.
-      const timeline = gsap
-        .timeline({
-          paused: true,
-          onUpdate() {
-            const moving = this.progress() > 0 && this.progress() < 1;
-            stack.style.filter = moving ? `url("#${filter}")` : "";
-          },
-        })
-        .to(
-          node.querySelectorAll(".portrait-strip"),
-          {
-            xPercent: -50,
-            duration: 0.78,
-            ease: "power3.inOut",
-            stagger: { each: 0.065, from: "end" },
-          },
-          0,
-        )
-        .to(
-          grains,
-          {
-            attr: { scale: 42 },
-            duration: 0.455,
-            ease: "sine.inOut",
-            repeat: 1,
-            yoyo: true,
-          },
-          0,
-        )
-        .to(
-          blur,
-          {
-            attr: { stdDeviation: 2.5 },
-            duration: 0.455,
-            ease: "sine.inOut",
-            repeat: 1,
-            yoyo: true,
-          },
-          0,
-        );
-      slide.current = timeline;
-      if (node.getAttribute("aria-pressed") === "true") timeline.progress(1);
       return () => {
-        slide.current = null;
-        stack.style.filter = "";
+        distortions.current = [];
+        stacks.forEach((stack) => stack.style.removeProperty("filter"));
       };
     });
     return () => media.revert();
   }, [filter]);
 
   useLayoutEffect(() => {
-    if (alternate) slide.current?.play();
-    else slide.current?.reverse();
+    if (previous.current === alternate) return;
+    previous.current = alternate;
+    // Start each change from the current strength, including mid-hover reversals.
+    for (const timeline of distortions.current) timeline.invalidate().restart();
   }, [alternate]);
 
   return (
@@ -130,44 +130,66 @@ export function Portrait() {
     >
       <svg width="0" height="0" aria-hidden>
         <defs>
-          <filter id={filter} colorInterpolationFilters="sRGB">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency=".38"
-              numOctaves="1"
-              result="noise"
-            />
-            <feGaussianBlur in="SourceGraphic" stdDeviation="0" result="soft" />
-            <feDisplacementMap
-              in="soft"
-              in2="noise"
-              scale="0"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
+          {groups.map(({ name }) => (
+            <filter
+              key={name}
+              id={`${filter}-${name}`}
+              colorInterpolationFilters="sRGB"
+            >
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency=".38"
+                numOctaves="1"
+                result="noise"
+              />
+              <feGaussianBlur
+                in="SourceGraphic"
+                stdDeviation="0"
+                result="soft"
+              />
+              <feDisplacementMap
+                in="soft"
+                in2="noise"
+                scale="0"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          ))}
         </defs>
       </svg>
-      <span className="portrait-stack" aria-hidden>
-        {[0, 1, 2].map((i) => (
-          <span className="portrait-layer" key={i}>
-            <span className="portrait-strip">
-              {["main", "second"].map((photo) => (
-                <Image
-                  key={photo}
-                  src={`/assets/about/${photo}.jpeg`}
-                  alt=""
-                  width={750}
-                  height={1000}
-                  sizes="(max-width: 760px) 84vw, 660px"
-                  loading="eager"
-                  draggable={false}
-                />
-              ))}
+      {groups.map(({ name, distances, fade }) => (
+        <span
+          key={name}
+          className="portrait-stack"
+          data-group={name}
+          aria-hidden
+          style={{ "--fade": `${fade}s` } as CSSProperties}
+        >
+          {distances.map((distance, i) => (
+            <span
+              className="portrait-layer"
+              key={i}
+              style={{ "--distance": `${distance}%` } as CSSProperties}
+            >
+              <span className="portrait-strip">
+                {["main", "second"].map((photo) => (
+                  <Image
+                    key={photo}
+                    src={`/assets/about/${photo}.jpeg`}
+                    alt=""
+                    width={750}
+                    height={1000}
+                    sizes="(max-width: 760px) 84vw, 660px"
+                    loading="eager"
+                    draggable={false}
+                  />
+                ))}
+              </span>
             </span>
-          </span>
-        ))}
-      </span>
+          ))}
+        </span>
+      ))}
     </button>
   );
 }

@@ -46,19 +46,20 @@
   pointer-events: none;
 }
 .portrait-layer {
-  --pull: 6px;
+  --pull: 10px;
+  transform: translateY(var(--scroll, 0%));
   overflow: hidden;
   opacity: 0.46;
   translate: calc(var(--dx, 0) * var(--pull)) calc(var(--dy, 0) * var(--pull));
-  transition: translate 0.5s cubic-bezier(0.22, 0.75, 0.2, 1);
+  transition: translate 0.46s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .portrait-layer:nth-child(2) {
-  --pull: 12px;
+  --pull: 18px;
   inset: 6%;
   opacity: 0.74;
 }
-.portrait-layer:last-child {
-  --pull: 20px;
+.portrait-stack[data-group="front"] .portrait-layer {
+  --pull: 28px;
   inset: 13%;
   opacity: 1;
 }
@@ -67,23 +68,36 @@
   mix-blend-mode: hard-light;
 }
 .portrait-strip {
-  display: flex;
-  width: 200%;
+  display: block;
   height: 100%;
   filter: grayscale(1) contrast(1.12);
 }
 .portrait-strip img {
-  width: 50%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
   object-fit: cover;
-  flex: none;
+  mix-blend-mode: plus-lighter;
+  transition:
+    transform var(--fade) cubic-bezier(0.16, 1, 0.3, 1),
+    opacity var(--fade) cubic-bezier(0.3, 0.65, 0.32, 1);
+}
+.portrait-strip img:last-child {
+  opacity: 0;
+  transform: translateX(var(--distance)) scale(1.1);
+}
+.portrait-frame[aria-pressed="true"] img:first-child {
+  opacity: 0;
+  transform: translateX(calc(-1 * var(--distance))) scale(1.1);
+}
+.portrait-frame[aria-pressed="true"] img:last-child {
+  opacity: 1;
+  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .portrait-layer {
     translate: none;
-  }
-  .portrait-frame[aria-pressed="true"] .portrait-strip {
-    transform: translateX(-50%);
   }
 }
 .intro,

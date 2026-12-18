@@ -164,7 +164,7 @@ function Cursor() {
   useLayoutEffect(() => {
     if (label) setLength(measure.current!.getComputedTextLength());
   }, [label]);
-  const repeat = length < 100;
+  const repeat = length < 140;
   return (
     <div ref={ring} className="cursor-fx" aria-hidden="true">
       <div className="cursor-center" />
