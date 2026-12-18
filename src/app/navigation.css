@@ -135,8 +135,7 @@ dialog::backdrop {
 .page-link:hover .arrow {
   transform: translate(4px, -4px);
 }
-.page-link:is(:hover, :focus-visible),
-.explore:hover {
+.page-link:is(:hover, :focus-visible) {
   color: var(--accent);
 }
 .drawer nav .page-link {
@@ -165,51 +164,72 @@ dialog::backdrop {
   text-shadow: 0 -1.2em currentColor;
   transition: transform 0.48s cubic-bezier(0.2, 0.75, 0.2, 1);
 }
-:is(.page-link, .explore):is(:hover, :focus-visible) .roll > .letter {
+.page-link:is(:hover, :focus-visible) .roll > .letter {
   transform: translateY(100%);
 }
 .cursor-fx {
+  display: contents;
+  pointer-events: none;
+  color: white;
+}
+dialog .cursor-fx,
+.cursor-fx.on-light {
+  color: #090911;
+}
+.cursor-fx > div {
   position: fixed;
   z-index: 22;
-  left: -47px;
-  top: -47px;
-  width: 94px;
-  height: 94px;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
   pointer-events: none;
-}
-.cursor-fx div {
-  transform: scale(0.2);
-  opacity: 0;
-  transition:
-    transform 0.35s,
-    opacity 0.25s;
-  display: grid;
-  place-items: center;
-}
-.cursor-fx.show div {
-  opacity: 1;
-  transform: scale(1);
-}
-.cursor-fx div::after {
-  content: "";
-  position: absolute;
-  width: 32px;
-  height: 32px;
   border-radius: 50%;
-  background: white;
-  box-shadow:
-    0 0 0 1px #0002,
-    0 0 14px #18103420;
+  opacity: 0;
+  transition: opacity 0.25s;
 }
-.cursor-fx svg {
+.cursor-fx.show > div {
+  opacity: 1;
+}
+.cursor-center {
+  width: 56px;
+  height: 56px;
+  mix-blend-mode: difference;
+}
+.cursor-center::before,
+.cursor-ring svg {
+  display: block;
   width: 100%;
-  fill: white;
-  font: 700 10px var(--mono);
-  animation: spin 10s linear infinite;
+  height: 100%;
+  border-radius: 50%;
+  scale: 0.2;
+  transition:
+    scale 0.35s ease,
+    color 0.25s;
 }
-dialog .cursor-fx svg {
-  fill: #252239;
-  filter: drop-shadow(0 0 2px white);
+.cursor-center::before {
+  content: "";
+  background: white;
+}
+.cursor-fx.show .cursor-center::before,
+.cursor-fx.show svg {
+  scale: 1;
+}
+.cursor-ring {
+  width: 110px;
+  height: 110px;
+}
+.cursor-ring svg {
+  border: 1px solid currentColor;
+  fill: currentColor;
+  font:
+    700 15px Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: 1.65px;
+  animation: spin 10s linear infinite paused;
+}
+.cursor-fx.show svg {
+  animation-play-state: running;
 }
 @keyframes spin {
   to {
@@ -267,20 +287,6 @@ dialog .cursor-fx svg {
 :root {
   --button-x: clamp(20px, 3vw, 44px);
   --button-y: calc(var(--rail)/2 + 11px);
-}
-.cursor-fx.on-light svg {
-  fill: #090911;
-  filter: drop-shadow(0 0 2px #fff);
-}
-.cursor-fx.on-light div::after {
-  background: #090911;
-  box-shadow: 0 0 0 1px white;
-}
-.cursor-fx svg,
-.cursor-fx div::after {
-  transition:
-    fill 0.2s,
-    background-color 0.2s;
 }
 .drawer-body {
   padding-top: max(76px, 9svh);

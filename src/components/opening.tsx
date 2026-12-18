@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 
 const captions = [
@@ -26,9 +26,8 @@ export function Bars() {
   );
 }
 
-export function Opening() {
+export function Opening({ onDone }: { onDone: (value: boolean) => void }) {
   const screen = useRef<HTMLDivElement>(null);
-  const [done, setDone] = useState(false);
   useLayoutEffect(() => {
     const node = screen.current!;
     document.documentElement.classList.add("starting");
@@ -107,7 +106,7 @@ export function Opening() {
           .timeline({
             onComplete: () => {
               document.documentElement.classList.remove("starting");
-              setDone(true);
+              onDone(true);
             },
           })
           .to(state, {
@@ -141,22 +140,30 @@ export function Opening() {
             "<.085",
           );
         if (document.querySelector(".hero")) {
-          timeline
-            .from(
-              ".headline span",
-              { yPercent: 25, opacity: 0, duration: 0.52, ease: "power3.out" },
-              "<.12",
-            )
-            .from(
-              ".portrait",
-              { opacity: 0, y: 22, duration: 0.55, ease: "power3.out" },
-              "<",
-            )
-            .from(
-              ".identity p",
-              { opacity: 0, y: 14, stagger: 0.055, duration: 0.38 },
-              "<.1",
+          timeline.from(
+            ".stage h1 span span",
+            {
+              yPercent: 104,
+              stagger: 0.08,
+              duration: 0.68,
+              ease: "power4.out",
+            },
+            "<.14",
+          );
+          const photo = document.querySelector(".hero-photo");
+          if (photo)
+            timeline.from(
+              photo,
+              {
+                opacity: 0,
+                scale: 0.55,
+                rotation: -5,
+                duration: 0.56,
+                ease: "power3.out",
+              },
+              "<.54",
             );
+          timeline.from(".marquee", { opacity: 0, duration: 0.4 }, "<.12");
         }
       });
     });
@@ -169,8 +176,7 @@ export function Opening() {
       gsap.killTweensOf(state);
       ctx.revert();
     };
-  }, []);
-  if (done) return null;
+  }, [onDone]);
   return (
     <div
       ref={screen}

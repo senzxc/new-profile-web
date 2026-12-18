@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const labels = {
   about: ["01", "About me", "自己紹介"],
@@ -11,6 +11,40 @@ const labels = {
 const glyphs = Array.from(
   "アイウエオカキクケコサシスセソナニヌネノマミムメモABCDE019%+?",
 );
+const Clock = createContext({ jp: false, step: 16 });
+
+export function TitleClock({
+  ready,
+  children,
+}: {
+  ready: boolean;
+  children: React.ReactNode;
+}) {
+  const [clock, setClock] = useState({ jp: false, step: 16 });
+  useEffect(() => {
+    if (!ready) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let tick = 0;
+    let jp = false;
+    const cycle = window.setInterval(() => {
+      jp = !jp;
+      clearInterval(tick);
+      let step = motion.matches ? 16 : 0;
+      setClock({ jp, step });
+      if (step === 16) return;
+      tick = window.setInterval(() => {
+        setClock({ jp, step: ++step });
+        if (step >= 16) clearInterval(tick);
+      }, 48);
+    }, 5000);
+    return () => {
+      clearInterval(cycle);
+      clearInterval(tick);
+    };
+  }, [ready]);
+  return <Clock.Provider value={clock}>{children}</Clock.Provider>;
+}
+
 export function SectionTitle({
   name,
   space = false,
@@ -19,51 +53,22 @@ export function SectionTitle({
   space?: boolean;
 }) {
   const [num, english, japanese] = labels[name];
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const node = ref.current!;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let timer = 0,
-      tick = 0;
-    const stop = () => {
-      clearInterval(timer);
-      clearInterval(tick);
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      stop();
-      if (!entry.isIntersecting) return;
-      let jp = false;
-      node.textContent = english;
-      timer = window.setInterval(() => {
-        jp = !jp;
-        const target = jp ? japanese : english;
-        let elapsed = 0;
-        clearInterval(tick);
-        tick = window.setInterval(() => {
-          const count = Math.floor(target.length * (++elapsed / 16));
-          node.textContent = Array.from(target, (letter, i) =>
-            i < count
-              ? letter
-              : glyphs[Math.floor(Math.random() * glyphs.length)],
-          ).join("");
-          if (elapsed >= 16) clearInterval(tick);
-        }, 48);
-      }, 7000);
-    });
-    observer.observe(node.parentElement!);
-    return () => {
-      stop();
-      observer.disconnect();
-    };
-  }, [english, japanese]);
+  const { jp, step } = useContext(Clock);
+  const target = jp ? japanese : english;
+  const count = Math.floor((target.length * step) / 16);
+  const text = Array.from(target, (letter, i) =>
+    i < count || letter === " "
+      ? letter
+      : glyphs[(step * 17 + i * 7 + Number(num)) % glyphs.length],
+  ).join("");
   return (
     <h2
       className={"section-tag micro" + (space ? " mt-32" : "")}
       aria-label={num + " / " + english}
     >
       {num} /{" "}
-      <span aria-hidden ref={ref}>
-        {english}
+      <span aria-hidden lang={jp ? "ja" : "en"}>
+        {text}
       </span>
     </h2>
   );

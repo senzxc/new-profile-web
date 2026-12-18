@@ -1,3 +1,4 @@
+import { Portrait } from "@/components/portrait";
 import { SectionTitle } from "@/components/section-title";
 import { PageLink } from "@/components/navigation";
 
@@ -8,6 +9,7 @@ export default function About() {
     <main className="sheet">
       <SectionTitle name="about" />
       <h1 className="display">About me</h1>
+      <Portrait />
       <h2 className="intro">
         I’m Deva Eka Satrio, also known as <em>Senza Serizawa.</em>
       </h2>

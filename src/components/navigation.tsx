@@ -16,6 +16,7 @@ import Lenis from "lenis";
 import { socials } from "@/data/socials";
 import { projects } from "@/data/projects";
 import { collections } from "@/data/creative";
+import { TitleClock } from "./section-title";
 import { Opening, Bars } from "./opening";
 import { Roll } from "./roll";
 
@@ -101,21 +102,25 @@ function Cursor() {
   const [label, setLabel] = useState("");
   useEffect(() => {
     const node = ring.current!;
+    const parts = Array.from(node.children);
     const media = gsap.matchMedia();
     media.add(
       "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
       () => {
         let current: HTMLElement | null = null;
-        const x = gsap.quickTo(node, "x", {
+        const x = gsap.quickTo(parts, "x", {
           duration: 0.12,
           ease: "power3.out",
         });
-        const y = gsap.quickTo(node, "y", {
+        const y = gsap.quickTo(parts, "y", {
           duration: 0.12,
           ease: "power3.out",
         });
         function hide() {
+          if (!current) return;
           current = null;
+          x.tween.pause();
+          y.tween.pause();
           node.classList.remove("show");
         }
         function follow(event: PointerEvent) {
@@ -124,46 +129,71 @@ function Cursor() {
           );
           if (!target || target.closest("dialog") !== node.closest("dialog"))
             return hide();
-          if (!current) gsap.set(node, { x: event.clientX, y: event.clientY });
+          x(event.clientX, current ? undefined : event.clientX);
+          y(event.clientY, current ? undefined : event.clientY);
           if (target !== current) {
             setLabel(target.dataset.cursor!.toUpperCase());
             node.classList.toggle("on-light", !!target.closest(".contact"));
             current = target;
             node.classList.add("show");
           }
-          x(event.clientX);
-          y(event.clientY);
         }
+        const checkHover = () => {
+          if (current && !current.matches(":hover")) hide();
+        };
         document.addEventListener("pointermove", follow);
+        document.addEventListener("pointerover", follow);
         document.documentElement.addEventListener("pointerleave", hide);
         document.addEventListener("click", hide);
-        window.addEventListener("scroll", hide);
+        window.addEventListener("scroll", checkHover);
         return () => {
           hide();
           document.removeEventListener("pointermove", follow);
+          document.removeEventListener("pointerover", follow);
           document.documentElement.removeEventListener("pointerleave", hide);
           document.removeEventListener("click", hide);
-          window.removeEventListener("scroll", hide);
+          window.removeEventListener("scroll", checkHover);
         };
       },
     );
     return () => media.revert();
   }, []);
   const id = useId();
+  const measure = useRef<SVGTextElement>(null);
+  const [length, setLength] = useState(0);
+  useLayoutEffect(() => {
+    if (label) setLength(measure.current!.getComputedTextLength());
+  }, [label]);
+  const repeat = length < 100;
   return (
     <div ref={ring} className="cursor-fx" aria-hidden="true">
-      <div>
-        <svg viewBox="0 0 100 100">
+      <div className="cursor-center" />
+      <div className="cursor-ring">
+        <svg viewBox="0 0 110 110">
           <path
             id={id}
-            d="M50,50 m-32,0 a32,32 0 1,1 64,0 a32,32 0 1,1 -64,0"
+            d="M55,55 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"
             fill="none"
           />
+          <text ref={measure} visibility="hidden">
+            {label}
+          </text>
           <text>
-            <textPath href={`#${id}`} textLength="199">
-              {label} • {label} •{" "}
+            <textPath
+              href={`#${id}`}
+              textLength={length > 224 ? 224 : undefined}
+              lengthAdjust="spacingAndGlyphs"
+            >
+              {label}
             </textPath>
           </text>
+          {repeat && (
+            <text>
+              <textPath href={`#${id}`} startOffset="50%">
+                {label}
+              </textPath>
+            </text>
+          )}
         </svg>
       </div>
     </div>
@@ -180,6 +210,7 @@ export function Navigation({ children }: { children: React.ReactNode }) {
   const scroller = useRef<Lenis>(null);
   const previous = useRef<{ path: string; y: number } | null>(null);
   const restore = useRef(0);
+  const [ready, setReady] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -356,8 +387,8 @@ export function Navigation({ children }: { children: React.ReactNode }) {
 
   return (
     <Navigate.Provider value={navigate}>
-      <Opening />
-      {children}
+      {!ready && <Opening onDone={setReady} />}
+      <TitleClock ready={ready}>{children}</TitleClock>
       {path !== "/" && (
         <button className="back" aria-label="Back" onClick={back}>
           <svg

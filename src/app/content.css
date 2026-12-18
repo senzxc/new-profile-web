@@ -30,6 +30,62 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+.portrait-frame {
+  display: block;
+  position: relative;
+  width: min(100%, 60svh, 680px);
+  aspect-ratio: 3/4;
+  margin: 0 auto clamp(55px, 7vw, 124px);
+  isolation: isolate;
+  touch-action: manipulation;
+}
+.portrait-stack,
+.portrait-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.portrait-layer {
+  --pull: 6px;
+  overflow: hidden;
+  opacity: 0.46;
+  translate: calc(var(--dx, 0) * var(--pull)) calc(var(--dy, 0) * var(--pull));
+  transition: translate 0.5s cubic-bezier(0.22, 0.75, 0.2, 1);
+}
+.portrait-layer:nth-child(2) {
+  --pull: 12px;
+  inset: 6%;
+  opacity: 0.74;
+}
+.portrait-layer:last-child {
+  --pull: 20px;
+  inset: 13%;
+  opacity: 1;
+}
+.portrait-frame .portrait-layer::after {
+  opacity: 0.48;
+  mix-blend-mode: hard-light;
+}
+.portrait-strip {
+  display: flex;
+  width: 200%;
+  height: 100%;
+  filter: grayscale(1) contrast(1.12);
+}
+.portrait-strip img {
+  width: 50%;
+  height: 100%;
+  object-fit: cover;
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-layer {
+    translate: none;
+  }
+  .portrait-frame[aria-pressed="true"] .portrait-strip {
+    transform: translateX(-50%);
+  }
+}
 .intro,
 .big-link,
 .creative {
@@ -143,26 +199,54 @@
   font-size: clamp(16px, 1.2vw, 18px);
   line-height: 1.55;
 }
-.preview {
+.preview,
+.preview-view {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 5;
-  width: min(19vw, 290px);
-  aspect-ratio: 1.5;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.25s;
+  aspect-ratio: 1;
+  transition:
+    opacity 0.25s,
+    background-color 0.4s;
 }
-.preview > div {
+.preview {
+  --size: clamp(200px, min(22vw, 36svh), 260px);
+  width: var(--size);
+  margin: calc(var(--size) / -2);
+  background: white;
+  overflow: hidden;
+}
+.preview img {
   position: absolute;
-  inset: 0;
-  transform: rotate(-4deg);
+  inset: 8.5%;
+  width: 83%;
+  height: 83%;
+  object-fit: cover;
+  object-position: center;
   clip-path: inset(0 0 100%);
   transition: clip-path 0.4s;
 }
+/* The temporary wide illustration has its title at the far left. */
+.preview img[src="/ford-academy.svg"] {
+  object-position: left center;
+}
+.preview-view {
+  margin: -34px;
+  width: 68px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 550;
+  color: white;
+  background: #101011;
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .project-list:has(button[aria-expanded="false"]:hover) .preview {
+  .project-list:has(button[aria-expanded="false"]:hover)
+    :is(.preview, .preview-view) {
     opacity: 1;
   }
   .preview .active {
