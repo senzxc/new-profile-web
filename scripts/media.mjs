@@ -17,12 +17,13 @@ import sharp from "sharp";
 import chokidar from "chokidar";
 
 const root = "public/assets/creative";
+const random = "public/assets/random";
 const output = "public/assets/generated";
 const manifest = "src/data/media.generated.json";
 const ffmpeg = process.env.FFMPEG_PATH || installer.path;
 const run = promisify(execFile);
 const options = { windowsHide: true, timeout: 90000 };
-const groups = ["gfx", "amv", "live2d"];
+const groups = ["gfx", "amv", "live2d", "random"];
 
 async function videoPreview(input, poster, preview, meta) {
   const info = await run(ffmpeg, ["-hide_banner", "-i", input], options).catch(
@@ -98,7 +99,7 @@ async function scan() {
   let cached = 0,
     created = 0;
   for (const group of groups) {
-    const dir = path.join(root, group);
+    const dir = group === "random" ? random : path.join(root, group);
     await mkdir(dir, { recursive: true });
     const files = await readdir(dir, { recursive: true, withFileTypes: true });
     const list = (result[group] = []);
@@ -110,6 +111,7 @@ async function scan() {
       if (relative.some((s) => s.startsWith(".") || s.startsWith("_")))
         continue;
       const video = /\.mp4$/i.test(input);
+      if (video && group === "random") continue;
       if (!video && !/\.(png|webp|jpe?g|avif)$/i.test(input)) continue;
       const source = "/" + relative.map(encodeURIComponent).join("/");
       const stem = path.basename(input, path.extname(input));
@@ -151,8 +153,8 @@ async function scan() {
             await sharp(input)
               .rotate()
               .resize({
-                width: 1000,
-                height: 1200,
+                width: group === "random" ? 540 : 1000,
+                height: group === "random" ? 540 : 1200,
                 fit: "inside",
                 withoutEnlargement: true,
               })
@@ -191,14 +193,14 @@ async function scan() {
     await writeFile(tmp, JSON.stringify(result, null, 2) + "\n");
     await rename(tmp, manifest);
   }
-  console.log("Creative assets:", created, "generated,", cached, "cached");
+  console.log("Portfolio assets:", created, "generated,", cached, "cached");
 }
 
 await scan();
 if (process.argv.includes("--dev")) {
   let queue = Promise.resolve(),
     timer;
-  const watcher = chokidar.watch(root, {
+  const watcher = chokidar.watch([root, random], {
     ignoreInitial: true,
     awaitWriteFinish: { stabilityThreshold: 700 },
   });
