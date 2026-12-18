@@ -114,7 +114,7 @@ function Marquee() {
       <div className="track" ref={row}>
         {Array.from({ length: 9 }, (_, i) => (
           <span key={i}>
-            Senza Serizawa <i /> <b lang="ja">芹沢センザ</b> <i />
+            Senza Serizawa <i /> <b lang="ja">センザセリザワ</b> <i />
           </span>
         ))}
       </div>
