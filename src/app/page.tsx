@@ -40,6 +40,9 @@ export default async function Home() {
   const tints = await Promise.all(projects.map(previewTint));
   return (
     <main id="top">
+      <small className="home-copyright" data-cursor="Deva Eka Satrio">
+        DES - 26 ©
+      </small>
       <Hero />
       <section className="sheet" id="explore">
         <SectionTitle name="about" />

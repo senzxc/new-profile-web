@@ -38,6 +38,24 @@ button:focus-visible {
   font-size: clamp(11px, 0.82vw, 15px);
   letter-spacing: 0.13em;
 }
+.home-copyright {
+  position: fixed;
+  z-index: 8;
+  top: var(--button-y);
+  left: var(--button-x);
+  transform: translateY(-50%);
+  font: 500 clamp(11px, 0.9vw, 14px) var(--mono);
+  letter-spacing: 0.055em;
+  color: white;
+  mix-blend-mode: difference;
+  opacity: 0.54;
+}
+#top:has(.home-copyright:hover) ~ .cursor-fx .cursor-ring {
+  mix-blend-mode: difference;
+}
+#top:has(.home-copyright:hover) ~ .cursor-fx.show :is(svg, .cursor-center::before) {
+  scale: 0.72;
+}
 .hero {
   display: grid;
   height: 100dvh;
@@ -78,6 +96,10 @@ button:focus-visible {
   width: 0.78em;
   height: 0.78em;
   background: #9582ff;
+}
+.track i,
+.loader-line::before,
+.loader-line::after {
   clip-path: polygon(
     42% 0,
     58% 0,

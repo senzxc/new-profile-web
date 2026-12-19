@@ -51,7 +51,8 @@ export function Bio() {
 
 export function Collage() {
   const [gfx, amv, live] = useSelection("collage");
-  const works = [gfx[0], gfx[1], amv[0], gfx[2], live[0], gfx[3]];
+  const [left, right] = amv.filter((asset) => asset.video);
+  const works = [gfx[0], gfx[1], left, right ?? gfx[3], live[0], gfx[2]];
   return (
     <div className="collage">
       {works.map((asset, i) => (

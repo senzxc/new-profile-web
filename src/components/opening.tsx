@@ -42,8 +42,8 @@ export function Opening({ onDone }: { onDone: (value: boolean) => void }) {
     const ctx = gsap.context(() => {});
     const update = () => {
       const progress = Math.round(state.value);
-      meter.style.setProperty("--fill", progress + "%");
-      percent.textContent = String(progress).padStart(3, "0") + "%";
+      meter.style.transform = `scaleX(${state.value / 100})`;
+      percent.textContent = progress + "%";
     };
     const cycle = window.setInterval(() => {
       if (reduced) return;
@@ -187,12 +187,10 @@ export function Opening({ onDone }: { onDone: (value: boolean) => void }) {
     >
       <Bars />
       <section className="loader-info" aria-hidden>
+        <div className="meter" />
         <div className="loader-line">
           <span className="loader-caption">Please wait</span>
-          <output>000%</output>
-        </div>
-        <div className="meter">
-          <div />
+          <output>0%</output>
         </div>
       </section>
     </div>
