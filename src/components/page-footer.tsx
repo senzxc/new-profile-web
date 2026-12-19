@@ -59,7 +59,7 @@ export function PageFooter({
         <PeekingCat />
         <span>Home</span>
       </Link>
-      <small>© {new Date().getFullYear()} Deva Eka Satrio</small>
+      <small>© {new Date().getFullYear()} Deva Eka Satrio A.K.A senzxc</small>
       <div className="footer-actions">
         {/* <a className="page-link" href={`mailto:${email}`} data-cursor="Email">
           <Roll text="Say hello" />
