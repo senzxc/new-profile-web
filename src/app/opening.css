@@ -12,7 +12,7 @@
 html.starting {
   overflow: hidden;
 }
-html.starting body > :is(main, button) {
+html.starting body > :is(main, button, footer) {
   interactivity: inert;
 }
 @keyframes loader-fallback {

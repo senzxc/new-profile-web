@@ -67,10 +67,23 @@
   height: 1.5px;
 }
 .drawer .social-links {
-  gap: 12px 20px;
+  gap: 12px clamp(14px, 1vw, 18px);
 }
-.drawer-body {
-  padding-top: max(64px, 9svh);
+@media (max-width: 1399px) {
+  .drawer .social-links {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    justify-content: space-between;
+    gap: 12px 20px;
+  }
+  .drawer .social-links a {
+    justify-self: start;
+  }
+}
+@media (max-width: 319px) {
+  .drawer .social-links {
+    display: flex;
+  }
 }
 .close span:first-child {
   transform: translateY(0.75px) rotate(45deg);
@@ -102,7 +115,8 @@ dialog::backdrop {
 .drawer {
   position: absolute;
   inset: 0 0 0 auto;
-  width: min(100%, max(420px, 34vw));
+  width: max-content;
+  max-width: 100%;
   clip-path: url(#curve);
   background: #fbfbff;
   color: var(--ink);
@@ -114,7 +128,7 @@ dialog::backdrop {
   gap: 3rem;
   height: 100%;
   overflow-y: auto;
-  padding: 9svh 10% 7svh;
+  padding: max(76px, 9svh) clamp(24px, 2.5vw, 36px) 7svh;
 }
 .drawer-body .micro {
   color: #666475;
@@ -287,7 +301,4 @@ dialog .cursor-fx,
 :root {
   --button-x: clamp(20px, 3vw, 44px);
   --button-y: calc(var(--rail)/2 + 11px);
-}
-.drawer-body {
-  padding-top: max(76px, 9svh);
 }

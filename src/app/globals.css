@@ -53,7 +53,8 @@ button:focus-visible {
 #top:has(.home-copyright:hover) ~ .cursor-fx .cursor-ring {
   mix-blend-mode: difference;
 }
-#top:has(.home-copyright:hover) ~ .cursor-fx.show :is(svg, .cursor-center::before) {
+:is(.back:hover, #top:has(.home-copyright:hover)) ~ .cursor-fx.show svg,
+:is(.back:hover, #top:has(.home-copyright:hover)) ~ .cursor-fx.show .cursor-center::before {
   scale: 0.72;
 }
 .hero {

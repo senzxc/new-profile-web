@@ -17,6 +17,7 @@ import { socials } from "@/data/socials";
 import { projects } from "@/data/projects";
 import { collections } from "@/data/creative";
 import { TitleClock } from "./section-title";
+import { PageFooter } from "./page-footer";
 import { Opening, Bars } from "./opening";
 import { Roll } from "./roll";
 
@@ -390,7 +391,13 @@ export function Navigation({ children }: { children: React.ReactNode }) {
       {!ready && <Opening onDone={setReady} />}
       <TitleClock ready={ready}>{children}</TitleClock>
       {path !== "/" && (
-        <button className="back" aria-label="Back" onClick={back}>
+        <PageFooter
+          onHome={() => navigate("/", "Home")}
+          onTop={() => navigate(path, "")}
+        />
+      )}
+      {path !== "/" && (
+        <button className="back" aria-label="Back" data-cursor="Back" onClick={back}>
           <svg
             viewBox="0 0 40 40"
             width="38"

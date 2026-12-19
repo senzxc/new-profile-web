@@ -15,6 +15,120 @@
   padding: clamp(95px, 9vw, 145px) 8vw;
   margin: auto;
 }
+body:has(> .page-footer) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+main.sheet {
+  width: 100%;
+  min-height: auto;
+  margin-block: 0 auto;
+}
+.page-footer {
+  position: relative;
+  width: 100%;
+  max-width: 1720px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 8vw 42px;
+  font-size: clamp(14px, 1.05vw, 17px);
+}
+.page-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 8vw auto;
+  height: 1px;
+  background: var(--line);
+}
+.page-footer small {
+  font: 500 0.9em var(--mono);
+  color: #aaa9bf;
+}
+.footer-actions {
+  display: flex;
+  gap: clamp(24px, 3vw, 52px);
+}
+.footer-actions .page-link {
+  gap: 0.5em;
+  min-height: 44px;
+}
+.footer-actions .arrow {
+  color: var(--accent);
+  font-size: 1.15em;
+}
+.footer-actions button:is(:hover, :focus-visible) .arrow {
+  transform: translateY(-4px);
+}
+.footer-home {
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--accent);
+  text-align: center;
+}
+.footer-home span {
+  display: block;
+  margin-top: 6px;
+  font: 500 12px var(--mono);
+  transition:
+    opacity 0.25s,
+    transform 0.3s;
+}
+.footer-home svg {
+  overflow: visible;
+}
+.cat-head {
+  transform-origin: 16px 23px;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cat-eyes {
+  transform-origin: 16px 17px;
+  animation: cat-blink 4.6s infinite;
+}
+@keyframes cat-blink {
+  0%,
+  45%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  47%,
+  48% {
+    transform: scaleY(0.15);
+  }
+}
+.cat-heart {
+  fill: #ffc5db;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.2s,
+    transform 0.45s;
+}
+.footer-home:is(:hover, :focus-visible) .cat-head {
+  transform: scaleY(1.12);
+}
+.footer-home:is(:hover, :focus-visible) .cat-heart {
+  opacity: 1;
+  transform: translateY(-3px);
+}
+@media (hover: hover) {
+  .footer-home:not(:hover, :focus-visible) span {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+@media (max-width: 680px) {
+  .page-footer {
+    flex-direction: column-reverse;
+    gap: 10px;
+    padding-block: 32px;
+  }
+}
 .section-tag {
   color: var(--accent);
   padding-bottom: 1.4em;
@@ -402,8 +516,8 @@ a[aria-disabled] {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  height: max(62svh, 480px);
-  --row: 55%;
+  height: max(520px, min(40vw, 800px), calc(86svh - 19vw + 40px));
+  --row: 52%;
 }
 .creative a {
   position: relative;
@@ -453,8 +567,20 @@ a[aria-disabled] {
   }
 }
 .gallery {
-  columns: 2;
-  column-gap: 2vw;
+  --columns: 3;
+  --gap: 2vw;
+  column-count: var(--columns);
+  column-gap: var(--gap);
+}
+@media (max-width: 760px) {
+  .gallery {
+    --columns: 2;
+  }
+}
+@media (max-width: 480px) {
+  .gallery {
+    --columns: 1;
+  }
 }
 .contact {
   background: white;
@@ -504,13 +630,10 @@ a[aria-disabled] {
   display: block;
 }
 .sheet:has(.creative) {
-  padding-block: clamp(70px, 10svh, 110px) 4svh;
+  padding-block: clamp(70px, 10svh, 110px) max(80px, 8svh);
 }
 .creative a:last-child img {
   object-position: center 40%;
-}
-.creative {
-  height: max(420px, calc(86svh - 19vw - 38px));
 }
 .to-top,
 .back {
@@ -573,9 +696,6 @@ a[aria-disabled] {
   .project button .micro:nth-child(3) {
     width: 100%;
     order: 4;
-  }
-  .gallery {
-    columns: 1;
   }
   .creative {
     font-size: 6vw;
