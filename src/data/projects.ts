@@ -10,7 +10,7 @@ export const projects = [
     story:
       "At SMA Ford Digital Academy, tuition payments follow a monthly cycle. I built this project around that routine, focusing on how the school handles recurring student fees, known in Indonesia as SPP.",
     screenshots: [] as string[],
-    github: "",
+    github: "https://github.com/senzxc/company-profile",
   },
   {
     slug: "agent-intelligence-tracker",
@@ -22,6 +22,6 @@ export const projects = [
     story:
       "I developed Agent Intelligence Tracker during my internship at PT Asuransi Jiwa Syariah Bumiputera. The app brings task schedules, agent profiles and a map into one mobile workspace. Building it gave me my first experience with Oracle Database and a chance to explore Flutter in depth.",
     screenshots: [2, 3, 4].map((i) => folder + "screenshot/ait" + i + ".jpeg"),
-    github: "",
+    github: "https://github.com/senzxc/agent-inteligence",
   },
 ];

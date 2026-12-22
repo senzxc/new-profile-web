@@ -436,9 +436,15 @@ main.sheet {
 .overview h2 {
   color: var(--accent);
 }
-a[aria-disabled] {
+a[aria-disabled="true"] {
   opacity: 0.55;
   cursor: default;
+}
+.github-link:not([aria-disabled="true"]) {
+  color: white;
+}
+.github-link:not([aria-disabled="true"]):is(:hover, :focus-visible) {
+  color: #b099ff;
 }
 .screens {
   display: grid;

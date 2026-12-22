@@ -38,9 +38,12 @@ export function Detail({ work }: { work: Work }) {
         <div>
           <p>{work.story}</p>
           <a
-            className="page-link text-link"
-            aria-disabled={!work.github}
+            className="page-link text-link github-link"
+            aria-disabled={work.github ? undefined : true}
+            data-cursor={work.github ? "View on Github" : undefined}
             href={work.github || undefined}
+            target="_blank"
+            rel="noopener noreferrer"
             title={work.github ? undefined : "Repository link coming soon"}
           >
             <Roll text="View on GitHub" /> ↗
