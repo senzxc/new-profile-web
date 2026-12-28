@@ -5,6 +5,20 @@ import { gsap } from "gsap";
 import manifest from "@/data/media.generated.json";
 import type { Asset } from "@/data/creative";
 
+function DeferredHero3D() {
+  const [Comp, setComp] = useState<React.ComponentType | null>(null);
+  useEffect(() => {
+    let active = true;
+    import("./hero-3d").then((mod) => {
+      if (active) setComp(() => mod.Hero3D);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  return Comp ? <Comp /> : null;
+}
+
 const photos = (manifest.random as Asset[]).map((image) => image.poster);
 
 function pickPhoto(current?: string) {
@@ -135,6 +149,7 @@ export function Hero() {
         </h1>
         <RandomPhoto />
       </div>
+      <DeferredHero3D />
       <Marquee />
     </section>
   );

@@ -65,6 +65,7 @@ button:focus-visible {
   grid-template-columns: minmax(0, 1fr);
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
 }
 .marquee {
   position: relative;
@@ -134,13 +135,12 @@ button:focus-visible {
 }
 .stage {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   display: grid;
   place-items: center;
   container-type: size;
 }
-.stage::after,
-.hero-photo span::after,
 .portrait-layer::after {
   content: "";
   position: absolute;
@@ -149,6 +149,57 @@ button:focus-visible {
   filter: grayscale(1);
   opacity: 0.085;
   pointer-events: none;
+}
+/* Animated dark + light film noise over Hero background, title text, and center photo (below Miku plushie z-index: 4) */
+.stage::after {
+  --noise-opacity: 0.12;
+  --noise-contrast: 1.25;
+  --noise-size: 220px;
+  --noise-speed: 0.72s;
+  content: "";
+  position: absolute;
+  inset: -180px;
+  z-index: 2;
+  background: url(/hero-grain.svg) repeat;
+  background-size: var(--noise-size) var(--noise-size);
+  filter: contrast(var(--noise-contrast));
+  opacity: var(--noise-opacity);
+  pointer-events: none;
+  will-change: transform;
+  animation: hero-grain var(--noise-speed) steps(1) infinite;
+}
+@keyframes hero-grain {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  10% {
+    transform: translate3d(-72px, 44px, 0);
+  }
+  20% {
+    transform: translate3d(58px, -66px, 0);
+  }
+  30% {
+    transform: translate3d(-112px, -32px, 0);
+  }
+  40% {
+    transform: translate3d(84px, 92px, 0);
+  }
+  50% {
+    transform: translate3d(-44px, 118px, 0);
+  }
+  60% {
+    transform: translate3d(124px, -18px, 0);
+  }
+  70% {
+    transform: translate3d(-86px, -96px, 0);
+  }
+  80% {
+    transform: translate3d(38px, 74px, 0);
+  }
+  90% {
+    transform: translate3d(-128px, 26px, 0);
+  }
 }
 .stage h1,
 .hero-photo {
@@ -191,9 +242,6 @@ button:focus-visible {
     transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
     filter 0.45s;
 }
-.hero-photo span::after {
-  opacity: 0.24;
-}
 .hero-photo img {
   width: 100%;
   height: 100%;
@@ -216,7 +264,94 @@ button:focus-visible {
     transform: var(--pull, translate(0, 0)) scale(1.08);
   }
 }
+html:not(.starting) .hero-plushie[data-ready="true"] {
+  opacity: 1;
+  scale: 1;
+}
+.plushie-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-plushie {
+  --seat-shift: 12%;
+  position: absolute;
+  right: clamp(4px, 2.2vw, 44px);
+  bottom: var(--rail);
+  width: clamp(134px, min(20.5vw, 29svh), 288px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  z-index: 4;
+  transform: translateY(var(--seat-shift));
+  transform-origin: 50% calc(100% - var(--seat-shift));
+  opacity: 0;
+  scale: 0.88;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 0.75, 0.24, 1),
+    scale 0.65s cubic-bezier(0.22, 1.25, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.hero-plushie:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -8px;
+  border-radius: 18px;
+}
+.plushie-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.plushie-shadow {
+  position: absolute;
+  left: 52%;
+  bottom: var(--seat-shift);
+  width: 56%;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #05050acc, #05050a00);
+  pointer-events: none;
+}
+.plushie-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.plushie-sparks i {
+  position: absolute;
+  top: 12%;
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: clamp(14px, 1.3vw, 20px);
+  color: var(--accent);
+  text-shadow: 0 0 12px #9890ff88;
+  animation: plushie-spark 0.74s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.plushie-sparks i[data-accent="teal"] {
+  color: #65e6dc;
+  text-shadow: 0 0 12px #65e6dc88;
+}
+@keyframes plushie-spark {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift, 0px)), -32px) scale(1.12);
+  }
+}
 @media (max-width: 680px) {
+  .hero-plushie {
+    right: clamp(0px, 1vw, 12px);
+    width: clamp(120px, 33vw, 168px);
+  }
   .track span {
     gap: 25px;
     padding-right: 25px;
