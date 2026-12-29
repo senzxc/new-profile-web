@@ -3,15 +3,30 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 
-const captions = [
-  "Please wait",
-  "Senza Serizawa",
-  "Frontend dev",
-  "Backend dev",
-  "Editor",
-  "Creative coder",
-  "Visual designer",
-];
+const STATUS_EN = "LOADING STATUS";
+const STATUS_JA = "読み込み状況";
+const SCRAMBLE_GLYPHS = Array.from(
+  "アイウエオカキクケコサシスセソナニヌネノマミムメモABCDE019%+?",
+);
+
+function renderStatusRow(el: HTMLElement, text: string) {
+  el.replaceChildren(
+    ...Array.from(text, (ch) => {
+      const span = document.createElement("span");
+      span.textContent = ch === " " ? "\u00A0" : ch;
+      return span;
+    }),
+  );
+}
+
+function scrambleString(target: string, progress: number, seed: number) {
+  const locked = Math.floor(target.length * progress);
+  return Array.from(target, (ch, i) =>
+    i < locked || ch === " "
+      ? ch
+      : SCRAMBLE_GLYPHS[(seed * 17 + i * 7) % SCRAMBLE_GLYPHS.length],
+  ).join("");
+}
 
 export function Bars() {
   return (
@@ -31,31 +46,51 @@ export function Opening({ onDone }: { onDone: (value: boolean) => void }) {
   useLayoutEffect(() => {
     const node = screen.current!;
     document.documentElement.classList.add("starting");
+    const statusEl = node.querySelector<HTMLElement>(".loader-status")!;
     const label = node.querySelector<HTMLElement>(".loader-caption")!;
     const percent = node.querySelector<HTMLElement>("output")!;
     const meter = node.querySelector<HTMLElement>(".meter")!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let cancelled = false;
+    let unmounted = false;
     const state = { value: 0 };
     const started = performance.now();
-    let captionIndex = 0;
     const ctx = gsap.context(() => {});
+    const timers: number[] = [];
+
     const update = () => {
       const progress = Math.round(state.value);
       meter.style.transform = `scaleX(${state.value / 100})`;
       percent.textContent = progress + "%";
     };
-    const cycle = window.setInterval(() => {
-      if (reduced) return;
-      label.textContent = captions[++captionIndex % captions.length];
-      label.animate(
-        [
-          { opacity: 0, transform: "translateY(5px)" },
-          { opacity: 1, transform: "translateY(0)" },
-        ],
-        { duration: 145 },
+
+    const runStatusScramble = (target: string, durationMs: number) => {
+      const steps = 8;
+      for (let s = 1; s <= steps; s++) {
+        const id = window.setTimeout(() => {
+          if (unmounted) return;
+          renderStatusRow(
+            statusEl,
+            s === steps ? target : scrambleString(target, s / steps, s),
+          );
+        }, (durationMs * s) / steps);
+        timers.push(id);
+      }
+    };
+
+    if (!reduced) {
+      timers.push(
+        window.setTimeout(() => {
+          if (!unmounted) runStatusScramble(STATUS_JA, 320);
+        }, 420),
       );
-    }, 3000);
+      timers.push(
+        window.setTimeout(() => {
+          if (!unmounted) runStatusScramble(STATUS_EN, 320);
+        }, 1350),
+      );
+    }
+
     let timeout = 0;
     const frame = requestAnimationFrame(async () => {
       // Only wait for visible imagery and fonts. The gallery loads motion separately.
@@ -102,6 +137,7 @@ export function Opening({ onDone }: { onDone: (value: boolean) => void }) {
         2.05 - (performance.now() - started) / 1000,
       );
       ctx.add(() => {
+        const decode = { step: 0 };
         const timeline = gsap
           .timeline({
             onComplete: () => {
@@ -114,10 +150,23 @@ export function Opening({ onDone }: { onDone: (value: boolean) => void }) {
             duration: reduced ? 0 : remaining,
             ease: "power1.inOut",
             onUpdate: update,
-          })
+          });
+        if (!reduced) {
+          timeline.to(decode, {
+            step: 5,
+            duration: 0.16,
+            ease: "none",
+            onUpdate: () => {
+              const s = Math.floor(decode.step);
+              label.textContent = scrambleString("START", s / 5, s + 2);
+            },
+          });
+        }
+        timeline
           .call(() => {
-            clearInterval(cycle);
-            label.textContent = "Deva Eka Satrio - Start";
+            timers.forEach((id) => clearTimeout(id));
+            renderStatusRow(statusEl, STATUS_EN);
+            label.textContent = "START";
             node.classList.add("ready");
           })
           .to(".loader-info", {
@@ -170,7 +219,8 @@ export function Opening({ onDone }: { onDone: (value: boolean) => void }) {
     return () => {
       document.documentElement.classList.remove("starting");
       cancelled = true;
-      clearInterval(cycle);
+      unmounted = true;
+      timers.forEach((id) => clearTimeout(id));
       clearTimeout(timeout);
       cancelAnimationFrame(frame);
       gsap.killTweensOf(state);
@@ -188,9 +238,19 @@ export function Opening({ onDone }: { onDone: (value: boolean) => void }) {
       <Bars />
       <section className="loader-info" aria-hidden>
         <div className="meter" />
-        <div className="loader-line">
-          <span className="loader-caption">Please wait</span>
-          <output>0%</output>
+        <div className="loader-box">
+          <div className="loader-start-ruler" aria-hidden="true">
+            START
+          </div>
+          <div className="loader-status" aria-hidden="true">
+            {Array.from(STATUS_EN, (ch, i) => (
+              <span key={i}>{ch === " " ? "\u00A0" : ch}</span>
+            ))}
+          </div>
+          <div className="loader-line">
+            <span className="loader-caption">INITIALIZING</span>
+          </div>
+          <output className="loader-output">0%</output>
         </div>
       </section>
     </div>

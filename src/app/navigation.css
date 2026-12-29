@@ -133,6 +133,16 @@ dialog::backdrop {
 .drawer-body .micro {
   color: #666475;
 }
+.drawer-top {
+  display: grid;
+  gap: 6px;
+}
+.drawer-clock-line {
+  color: var(--ink) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.11em;
+  opacity: 0.76;
+}
 .page-link {
   display: flex;
   align-items: center;

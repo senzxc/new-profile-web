@@ -1,7 +1,19 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Asset } from "@/data/creative";
 import { Media } from "./media";
+
+function tagTint(tag: string): string {
+  const key = tag.trim().toLowerCase();
+  if (key.includes("after effects") || key === "ae") return "#c49bff";
+  if (key.includes("premiere") || key === "pr") return "#9890ff";
+  if (key.includes("alight") || key === "am") return "#5ce6c4";
+  if (key.includes("photoshop") || key === "ps") return "#6eb8ff";
+  if (key.includes("lightroom") || key === "lr") return "#7fd4ff";
+  if (key.includes("blender")) return "#ffb86c";
+  if (key.includes("live2d")) return "#ff8ec6";
+  return "#9890ff";
+}
 
 const clock = (seconds: number) =>
   [Math.floor(seconds / 60), Math.floor(seconds % 60)]
@@ -181,6 +193,7 @@ function Viewer({
             src={item.source}
             playsInline
             autoPlay
+            loop
             muted={muted}
             poster={item.poster}
             onClick={(e) => {
@@ -243,9 +256,7 @@ function Viewer({
             </>
           ) : (
             <span className="caption">
-              {[item.description, item.software, item.year]
-                .filter(Boolean)
-                .join(" · ")}
+              {[item.description, item.year].filter(Boolean).join(" · ")}
             </span>
           )}
           <button
@@ -278,8 +289,28 @@ export function GalleryGrid({ files }: { files: Asset[] }) {
             aria-label={"Open " + item.title}
           >
             <Media asset={item} />
-            <span>
-              {item.title} <span aria-hidden>{item.video ? "▷" : "↗"}</span>
+            <span className="gallery-meta">
+              <span className="gallery-info">
+                <span className="gallery-title">{item.title}</span>
+                {item.tags && item.tags.length > 0 && (
+                  <span className="gallery-tags">
+                    {item.tags.map((tag) => (
+                      <i
+                        key={tag}
+                        className="gallery-tag"
+                        style={
+                          { "--tag-tint": tagTint(tag) } as CSSProperties
+                        }
+                      >
+                        {tag}
+                      </i>
+                    ))}
+                  </span>
+                )}
+              </span>
+              <span className="gallery-icon" aria-hidden>
+                {item.video ? "▷" : "↗"}
+              </span>
             </span>
           </button>
         ))}

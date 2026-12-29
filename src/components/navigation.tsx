@@ -55,6 +55,32 @@ export function Socials() {
   );
 }
 
+function formatJakartaTime() {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(new Date());
+}
+
+function LocalClock() {
+  const [time, setTime] = useState<string | null>(null);
+  useEffect(() => {
+    setTime(formatJakartaTime());
+    const id = window.setInterval(() => {
+      setTime(formatJakartaTime());
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <p className="drawer-clock-line micro">
+      INDONESIA · {time ?? "--:--:--"} WIB
+    </p>
+  );
+}
+
 const Navigate = createContext<(href: string, label: string) => void>(() => {});
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -453,7 +479,10 @@ export function Navigation({ children }: { children: React.ReactNode }) {
             <span />
           </button>
           <div className="drawer-body">
-            <div className="micro">Navigation / メニュー</div>
+            <div className="drawer-top">
+              <div className="micro">Navigation / メニュー</div>
+              <LocalClock />
+            </div>
             <nav>
               {pages.map((page) => (
                 <PageLink key={page.href} {...page} />

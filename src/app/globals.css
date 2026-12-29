@@ -98,10 +98,6 @@ button:focus-visible {
   width: 0.78em;
   height: 0.78em;
   background: #9582ff;
-}
-.track i,
-.loader-line::before,
-.loader-line::after {
   clip-path: polygon(
     42% 0,
     58% 0,

@@ -33,39 +33,48 @@ html.starting body > :is(main, button, footer) {
   inset: 0;
   display: grid;
   place-items: center;
-  font: 520 clamp(18px, 1.6vw, 26px) / 1.2 var(--font);
-  letter-spacing: -0.02em;
+}
+.loader-box {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.loader-start-ruler,
+.loader-caption {
+  font: 780 clamp(36px, 3.6vw, 52px) / 1 var(--font);
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+.loader-start-ruler {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.loader-status {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 9px;
+  font: 600 clamp(7px, 0.72vw, 10.5px) / 1 var(--mono);
+  color: var(--accent);
+  text-transform: uppercase;
+  user-select: none;
 }
 .loader-line {
   position: relative;
+  width: 0;
+  align-self: center;
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 0.75em;
+  white-space: nowrap;
 }
-.loader-line::before,
-.loader-line::after {
-  content: "";
-  width: 0.6em;
-  aspect-ratio: 1;
-  background: var(--accent);
-  animation: loader-turn 1.8s ease-in-out infinite;
-}
-.loader-line::after {
-  animation-direction: reverse;
-}
-@keyframes loader-turn {
-  50% {
-    scale: 0.7;
-    opacity: 0.55;
-  }
-  to {
-    rotate: 180deg;
-  }
-}
-.loader-line output {
-  position: absolute;
-  top: calc(100% + 16px);
+.loader-output {
+  margin-top: 14px;
+  text-align: center;
   font-size: clamp(13px, 1vw, 16px);
   font-weight: 450;
   color: #b0a0ff;
@@ -83,6 +92,6 @@ html.starting body > :is(main, button, footer) {
 .ready .meter {
   background: linear-gradient(90deg, #627aff, #a487ff 80%, #61e7dc);
 }
-.ready .loader-line output {
+.ready .loader-output {
   color: #61e7dc;
 }
