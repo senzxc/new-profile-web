@@ -73,3 +73,21 @@ export function SectionTitle({
     </h2>
   );
 }
+
+export function ScrambleText({ en, ja }: { en: string; ja: string }) {
+  const { jp, step } = useContext(Clock);
+  const target = jp ? ja : en;
+  const count = Math.floor((target.length * step) / 16);
+  const text = Array.from(target, (letter, i) =>
+    i < count || letter === " " || letter === "—" || letter === "."
+      ? letter
+      : glyphs[(step * 17 + i * 7 + 4) % glyphs.length],
+  ).join("");
+  return (
+    <span aria-label={en}>
+      <span aria-hidden lang={jp ? "ja" : "en"}>
+        {text}
+      </span>
+    </span>
+  );
+}
