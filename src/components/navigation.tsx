@@ -481,7 +481,7 @@ export function Navigation({ children }: { children: React.ReactNode }) {
           <div className="drawer-body">
             <div className="drawer-top">
               <div className="micro">Navigation / メニュー</div>
-              <LocalClock />
+              {/* <LocalClock /> */}
             </div>
             <nav>
               {pages.map((page) => (
