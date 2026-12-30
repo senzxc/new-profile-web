@@ -25,6 +25,10 @@ export type Project = {
   slug: string;
   title: string;
   category: string;
+  year: string;
+  date: string;
+  badges?: string[];
+  achievements?: string[];
   image: string;
   cover?: "full" | "framed";
   description: string;
@@ -38,27 +42,25 @@ export type Project = {
 
 const folder = "/assets/projects/agent-tracker/";
 
+// Urutkan dari project terbaru (paling atas) ke project terlama (paling bawah).
+// Ubah field `date` pada tiap project sesuai tanggal/periode aslinya.
 export const projects: Project[] = [
-  {
-    slug: "ford-digital-academy",
-    title: "Ford Digital Academy",
-    category: "School payments",
-    image: "/ford-academy.svg",
-    description:
-      "A monthly tuition payment system for SMA Ford Digital Academy.",
-    story:
-      "At SMA Ford Digital Academy, tuition payments follow a monthly cycle. I built this project around that routine, focusing on how the school handles recurring student fees, known in Indonesia as SPP.",
-    screenshots: [],
-    github: "https://github.com/senzxc/company-profile",
-  },
   {
     slug: "agent-intelligence-tracker",
     title: "Agent Intelligence Tracker",
     category: "Mobile app",
+    year: "2026",
+    date: "Oct 2026 — Present",
+    badges: ["Internship"],
+    achievements: [
+      "First hands-on experience integrating enterprise Oracle Database master records through a Node.js & Express REST API.",
+      "Deepened Flutter & Dart skills by implementing persistent Android background GPS tracking with adaptive movement sampling.",
+      "Built interactive ArcGIS street maps, role-based hierarchy dashboards, and Firebase Cloud Messaging (FCM) notifications.",
+    ],
     image: folder + "ait1.jpeg",
     cover: "full",
     description:
-      "A mobile app for tracking agents at PT Asuransi Jiwa Syariah Bumiputera.",
+      "Agent Intelligence Tracker is an Android mobile application for PT Asuransi Jiwa Syariah Bumiputera that enables management to monitor agents' field locations in real time while managing self-assigned daily tasks and the branch office directory all in one place.",
     story: [
       "Developed during my internship at PT Asuransi Jiwa Syariah Bumiputera, Agent Intelligence Tracker is an Android application built to help marketing leadership monitor field agents and coordinate daily operations in one unified mobile workspace.",
       "In day-to-day insurance marketing, field coordination often relies on scattered chat updates. The app brings together the three signals supervisors need most when reviewing field activity, an agent’s latest GPS position, live tracking connection status, and daily task punctuality, while giving agents a dedicated tool to manage their own schedules and branch contacts.",
@@ -121,5 +123,24 @@ export const projects: Project[] = [
     ],
     screenshots: [2, 3, 4].map((i) => folder + "screenshot/ait" + i + ".jpeg"),
     github: "https://github.com/senzxc/agent-inteligence",
+  },
+  {
+    slug: "ford-digital-academy",
+    title: "Ford Digital Academy",
+    category: "Website",
+    year: "2025",
+    date: "Jul 2025 - May 2026",
+    badges: ["Education", "Student"],
+    achievements: [
+      "Designed a structured monthly tuition (SPP) billing workflow tailored to school administrative routines.",
+      "Practiced clean frontend architecture and responsive interface design for everyday academic operations.",
+    ],
+    image: "/ford-academy.svg",
+    description:
+      "A monthly tuition payment system for SMA Ford Digital Academy.",
+    story:
+      "At SMA Ford Digital Academy, tuition payments follow a monthly cycle. I built this project around that routine, focusing on how the school handles recurring student fees, known in Indonesia as SPP.",
+    screenshots: [],
+    github: "https://github.com/senzxc/company-profile",
   },
 ];

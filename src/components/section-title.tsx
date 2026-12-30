@@ -3,11 +3,11 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const labels = {
   about: ["01", "About me", "自己紹介"],
-  stack: ["02", "Tech stack", "技術スタック"],
   selected: ["02", "Selected projects", "主な制作実績"],
   projects: ["02", "Projects", "制作実績"],
-  creative: ["03", "Creative", "作品集"],
-  contact: ["04", "Contact", "お問い合わせ"],
+  stack: ["03", "Tech stack", "技術スタック"],
+  creative: ["04", "Creative", "作品集"],
+  contact: ["05", "Contact", "お問い合わせ"],
 };
 const glyphs = Array.from(
   "アイウエオカキクケコサシスセソナニヌネノマミムメモABCDE019%+?",

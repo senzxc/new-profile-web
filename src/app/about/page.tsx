@@ -1,6 +1,5 @@
 import { Portrait } from "@/components/portrait";
 import { SectionTitle } from "@/components/section-title";
-import { TechStack } from "@/components/tech-stack";
 import { PageLink } from "@/components/navigation";
 
 export const metadata = { title: "About me" };
@@ -55,8 +54,6 @@ export default function About() {
           and be proud of.
         </p>
       </div>
-      <SectionTitle name="stack" space />
-      <TechStack />
       <PageLink href="/projects" label="Projects" className="big-link" />
     </main>
   );

@@ -58,12 +58,15 @@ export function Collage() {
       {works.map((asset, i) => (
         <div
           key={i}
-          data-speed={[35, 55, 75, 45, 65, 40][i]}
-          className={asset?.video ? "video-slot" : undefined}
-          style={asset?.video ? {
-            aspectRatio: `${asset.width} / ${asset.height}`,
-            maxWidth: `${(asset.width / asset.height) * 38}cqh`,
-          } : undefined}
+          data-speed={[35, 15, 75, 65, 25, 50][i]}
+          style={
+            asset
+              ? {
+                  aspectRatio: `${asset.width} / ${asset.height}`,
+                  maxWidth: `${(asset.width / asset.height) * 38}cqh`,
+                }
+              : undefined
+          }
         >
           <Media asset={asset} />
         </div>
