@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 type CategoryId = "frontend" | "backend" | "utilities" | "visual";
 
@@ -58,8 +64,8 @@ function MonogramIcon({
 const groups: ToolGroup[] = [
   {
     id: "frontend",
-    label: "Frontend",
-    shortLabel: "Frontend",
+    label: "Frontend & Mobile",
+    shortLabel: "Frontend & Mobile",
     items: [
       {
         name: "HTML5",
@@ -206,8 +212,8 @@ const groups: ToolGroup[] = [
   },
   {
     id: "backend",
-    label: "Backend",
-    shortLabel: "Backend",
+    label: "Backend & Database",
+    shortLabel: "Backend & DB",
     items: [
       {
         name: "Node.js",
@@ -372,7 +378,7 @@ const groups: ToolGroup[] = [
   },
   {
     id: "utilities",
-    label: "Utilities",
+    label: "Utilities & Workflow",
     shortLabel: "Utilities",
     items: [
       {
@@ -493,102 +499,650 @@ const groups: ToolGroup[] = [
   },
 ];
 
-const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
+const allTools = groups.flatMap((g) => g.items);
+const totalCount = allTools.length;
+
+interface PillBody {
+  el: HTMLDivElement;
+  w: number;
+  h: number;
+  r: number;
+  halfLen: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  angle: number;
+  omega: number;
+  invMass: number;
+  invInertia: number;
+  entered: boolean;
+  flash: number;
+}
+
+function clamp(v: number, min: number, max: number) {
+  return v < min ? min : v > max ? max : v;
+}
+
+/**
+ * Exact shortest distance points between two 2D line segments AB and CD.
+ * Used for smooth, corner-free capsule (pill) rigid-body collisions.
+ */
+function closestPointsSegments(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
+  out: [number, number, number, number],
+) {
+  const d1x = bx - ax;
+  const d1y = by - ay;
+  const d2x = dx - cx;
+  const d2y = dy - cy;
+  const rx = ax - cx;
+  const ry = ay - cy;
+  const a = d1x * d1x + d1y * d1y;
+  const e = d2x * d2x + d2y * d2y;
+  const f = d2x * rx + d2y * ry;
+
+  let s = 0;
+  let t = 0;
+
+  if (a <= 1e-6 && e <= 1e-6) {
+    s = 0;
+    t = 0;
+  } else if (a <= 1e-6) {
+    s = 0;
+    t = clamp(f / e, 0, 1);
+  } else {
+    const c = d1x * rx + d1y * ry;
+    if (e <= 1e-6) {
+      t = 0;
+      s = clamp(-c / a, 0, 1);
+    } else {
+      const b = d1x * d2x + d1y * d2y;
+      const denom = a * e - b * b;
+      s = denom !== 0 ? clamp((b * f - c * e) / denom, 0, 1) : 0;
+      t = (b * s + f) / e;
+      if (t < 0) {
+        t = 0;
+        s = clamp(-c / a, 0, 1);
+      } else if (t > 1) {
+        t = 1;
+        s = clamp((b - c) / a, 0, 1);
+      }
+    }
+  }
+
+  out[0] = ax + d1x * s;
+  out[1] = ay + d1y * s;
+  out[2] = cx + d2x * t;
+  out[3] = cy + d2y * t;
+}
 
 export function TechStack() {
-  const rootRef = useRef<HTMLDivElement>(null);
+  const pitRef = useRef<HTMLDivElement>(null);
+  const pillElsRef = useRef<(HTMLDivElement | null)[]>([]);
   const [filter, setFilter] = useState<"all" | CategoryId>("all");
-  const [activeTool, setActiveTool] = useState<string | null>(null);
+  const [zeroG, setZeroG] = useState(false);
 
-  const visibleGroups =
-    filter === "all" ? groups : groups.filter((g) => g.id === filter);
+  const zeroGRef = useRef(false);
+  const shakeRef = useRef<() => void>(() => {});
+  const zeroGLiftRef = useRef<() => void>(() => {});
+
+  const visibleTools = useMemo(
+    () =>
+      filter === "all"
+        ? allTools
+        : (groups.find((g) => g.id === filter)?.items ?? allTools),
+    [filter],
+  );
 
   useEffect(() => {
-    const node = rootRef.current;
-    if (!node) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(node.querySelectorAll(".stack-group"), {
-        opacity: 0,
-        y: 22,
-        duration: 0.55,
-        stagger: 0.08,
-        ease: "power3.out",
-        clearProps: "opacity,transform",
-        scrollTrigger: {
-          trigger: node,
-          start: "top 86%",
-          once: true,
-        },
+    zeroGRef.current = zeroG;
+  }, [zeroG]);
+
+  useEffect(() => {
+    const pit = pitRef.current;
+    if (!pit) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+    if (reducedMotion.matches) {
+      pit.dataset.static = "true";
+      pillElsRef.current.forEach((el) => {
+        if (el) el.style.removeProperty("transform");
       });
+      return;
+    }
+    delete pit.dataset.static;
+
+    let pitW = Math.max(260, pit.clientWidth);
+    let pitH = Math.max(320, pit.clientHeight);
+    let inViewport = false;
+    let hasDropped = false;
+
+    const bodies: PillBody[] = [];
+    const els = pillElsRef.current.slice(0, visibleTools.length);
+
+    // Measure actual rendered HTML pills for exact capsule bounds
+    const cols = Math.max(2, Math.floor((pitW - 36) / 138));
+    els.forEach((el, idx) => {
+      if (!el) return;
+      const w = Math.max(64, el.offsetWidth);
+      const h = Math.max(32, el.offsetHeight);
+      const r = h * 0.5;
+      const halfLen = Math.max(0, w * 0.5 - r);
+      const mass = Math.max(1, (w * h) / 2200);
+      const inertia = (mass * (w * w + h * h)) / 12;
+
+      const row = Math.floor(idx / cols);
+      const col = idx % cols;
+      const cellW = (pitW - 32) / cols;
+      const jitterX = (Math.random() - 0.5) * Math.min(34, cellW * 0.35);
+      const startX = clamp(
+        16 + cellW * (col + 0.5) + jitterX,
+        w * 0.5 + 10,
+        pitW - w * 0.5 - 10,
+      );
+      const startY = -r - 24 - row * (h + 26) - (col % 2) * 18;
+
+      const body: PillBody = {
+        el,
+        w,
+        h,
+        r,
+        halfLen,
+        x: startX,
+        y: startY,
+        vx: (Math.random() - 0.5) * 110,
+        vy: 40 + Math.random() * 80,
+        angle: (Math.random() - 0.5) * 0.38,
+        omega: (Math.random() - 0.5) * 1.4,
+        invMass: 1 / mass,
+        invInertia: 1 / inertia,
+        entered: false,
+        flash: 0,
+      };
+      bodies.push(body);
+      el.style.transform = `translate3d(${(body.x - w * 0.5).toFixed(2)}px, ${(body.y - h * 0.5).toFixed(2)}px, 0) rotate(${body.angle.toFixed(4)}rad)`;
     });
-    return () => media.revert();
-  }, []);
+
+    const ro = new ResizeObserver(() => {
+      pitW = Math.max(260, pit.clientWidth);
+      pitH = Math.max(320, pit.clientHeight);
+      for (const b of bodies) {
+        const w = Math.max(64, b.el.offsetWidth);
+        const h = Math.max(32, b.el.offsetHeight);
+        b.w = w;
+        b.h = h;
+        b.r = h * 0.5;
+        b.halfLen = Math.max(0, w * 0.5 - b.r);
+        b.x = clamp(b.x, b.r + 4, pitW - b.r - 4);
+        if (b.entered) b.y = clamp(b.y, b.r + 4, pitH - b.r - 4);
+      }
+    });
+    ro.observe(pit);
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inViewport = entry.isIntersecting;
+        if (inViewport) hasDropped = true;
+      },
+      { threshold: 0.14 },
+    );
+    io.observe(pit);
+
+    // Drag & throw + cursor wake state
+    let grabbedIndex = -1;
+    let activePointerId = -1;
+    let grabOffsetX = 0;
+    let grabOffsetY = 0;
+    let ptrX = 0;
+    let ptrY = 0;
+    let prevPtrX = 0;
+    let prevPtrY = 0;
+    let ptrInside = false;
+
+    const toLocal = (clientX: number, clientY: number) => {
+      const rect = pit.getBoundingClientRect();
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      const target = (e.target as HTMLElement).closest<HTMLDivElement>(
+        ".gravity-pill",
+      );
+      if (!target) return;
+      const idx = bodies.findIndex((b) => b.el === target);
+      if (idx === -1) return;
+      hasDropped = true;
+      const pos = toLocal(e.clientX, e.clientY);
+      grabbedIndex = idx;
+      activePointerId = e.pointerId;
+      ptrX = prevPtrX = pos.x;
+      ptrY = prevPtrY = pos.y;
+      grabOffsetX = pos.x - bodies[idx].x;
+      grabOffsetY = pos.y - bodies[idx].y;
+      bodies[idx].el.dataset.grabbed = "true";
+      try {
+        target.setPointerCapture(e.pointerId);
+      } catch {}
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const pos = toLocal(e.clientX, e.clientY);
+      prevPtrX = ptrX;
+      prevPtrY = ptrY;
+      ptrX = pos.x;
+      ptrY = pos.y;
+      ptrInside = e.pointerType === "mouse";
+    };
+
+    const releaseGrab = (e: PointerEvent) => {
+      if (grabbedIndex === -1 || e.pointerId !== activePointerId) return;
+      const b = bodies[grabbedIndex];
+      delete b.el.dataset.grabbed;
+      try {
+        b.el.releasePointerCapture(e.pointerId);
+      } catch {}
+      grabbedIndex = -1;
+      activePointerId = -1;
+    };
+
+    const onPointerLeave = () => {
+      ptrInside = false;
+    };
+
+    pit.addEventListener("pointerdown", onPointerDown);
+    pit.addEventListener("pointermove", onPointerMove);
+    pit.addEventListener("pointerup", releaseGrab);
+    pit.addEventListener("pointercancel", releaseGrab);
+    pit.addEventListener("pointerleave", onPointerLeave);
+
+    shakeRef.current = () => {
+      hasDropped = true;
+      for (const b of bodies) {
+        if (!b.entered) continue;
+        b.vy -= 520 + Math.random() * 440;
+        b.vx += (Math.random() - 0.5) * 680;
+        b.omega += (Math.random() - 0.5) * 9;
+        b.flash = 0.7;
+      }
+    };
+
+    zeroGLiftRef.current = () => {
+      hasDropped = true;
+      for (const b of bodies) {
+        b.vy -= 110 + Math.random() * 160;
+        b.vx += (Math.random() - 0.5) * 190;
+        b.omega += (Math.random() - 0.5) * 2.4;
+      }
+    };
+
+    const segOut: [number, number, number, number] = [0, 0, 0, 0];
+
+    const resolveWall = (
+      b: PillBody,
+      px: number,
+      py: number,
+      nx: number,
+      ny: number,
+      pen: number,
+      effInvMass: number,
+      effInvInertia: number,
+    ) => {
+      b.x += nx * pen * 0.88;
+      b.y += ny * pen * 0.88;
+
+      const rx = px - b.x;
+      const ry = py - b.y;
+      const vpx = b.vx - b.omega * ry;
+      const vpy = b.vy + b.omega * rx;
+      const vn = vpx * nx + vpy * ny;
+      if (vn >= 0) return;
+
+      const rnCrossN = rx * ny - ry * nx;
+      const denom = effInvMass + rnCrossN * rnCrossN * effInvInertia;
+      const e = Math.abs(vn) > 95 ? (zeroGRef.current ? 0.65 : 0.34) : 0;
+      const jn = (-(1 + e) * vn) / denom;
+      b.vx += jn * nx * effInvMass;
+      b.vy += jn * ny * effInvMass;
+      b.omega += rnCrossN * jn * effInvInertia;
+
+      // Tangential friction
+      const tx = -ny;
+      const ty = nx;
+      const vt = vpx * tx + vpy * ty;
+      const rnCrossT = rx * ty - ry * tx;
+      const tDenom = effInvMass + rnCrossT * rnCrossT * effInvInertia;
+      const jt = clamp(-vt / tDenom, -jn * 0.34, jn * 0.34);
+      b.vx += jt * tx * effInvMass;
+      b.vy += jt * ty * effInvMass;
+      b.omega += rnCrossT * jt * effInvInertia;
+
+      if (Math.abs(vn) > 260) {
+        b.flash = Math.max(b.flash, Math.min(1, Math.abs(vn) / 720));
+      }
+    };
+
+    const tick = (_time: number, deltaMs: number) => {
+      if (!inViewport || !hasDropped || document.hidden) return;
+      const dt = Math.max(0.004, Math.min(deltaMs / 1000, 0.032));
+      const isZeroG = zeroGRef.current;
+      const gravity = isZeroG ? 0 : 1480;
+
+      // Subtle mouse wake nudging nearby pills when moving ungrabbed cursor
+      if (ptrInside && grabbedIndex === -1) {
+        const mvx = ptrX - prevPtrX;
+        const mvy = ptrY - prevPtrY;
+        const speed = Math.hypot(mvx, mvy);
+        if (speed > 2.5) {
+          for (const b of bodies) {
+            if (!b.entered) continue;
+            const dx = b.x - ptrX;
+            const dy = b.y - ptrY;
+            const d = Math.hypot(dx, dy);
+            const reach = b.w * 0.5 + 48;
+            if (d < reach && d > 1) {
+              const strength = (1 - d / reach) * Math.min(speed, 28) * 10;
+              b.vx += (dx / d) * strength + mvx * 3.5;
+              b.vy += (dy / d) * strength + mvy * 3.5;
+              b.omega += ((dx * mvy - dy * mvx) / (d * 180)) * 0.8;
+            }
+          }
+          prevPtrX = ptrX;
+          prevPtrY = ptrY;
+        }
+      }
+
+      const substeps = 8;
+      const subDt = dt / substeps;
+      const linDamp = Math.exp((isZeroG ? -0.18 : -0.42) * subDt);
+      const angDamp = Math.exp((isZeroG ? -0.35 : -1.55) * subDt);
+
+      for (let step = 0; step < substeps; step++) {
+        // 1. Integrate velocities & positions
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          if (i === grabbedIndex) {
+            const tx = clamp(ptrX - grabOffsetX, b.r + 4, pitW - b.r - 4);
+            const ty = clamp(ptrY - grabOffsetY, b.r + 4, pitH - b.r - 4);
+            b.vx = clamp((tx - b.x) * 24, -2200, 2200);
+            b.vy = clamp((ty - b.y) * 24, -2200, 2200);
+            b.omega *= 0.88;
+            b.entered = true;
+          } else {
+            b.vy += gravity * subDt;
+            b.vx *= linDamp;
+            b.vy *= linDamp;
+            b.omega = clamp(b.omega * angDamp, -11, 11);
+          }
+          b.x += b.vx * subDt;
+          b.y += b.vy * subDt;
+          b.angle += b.omega * subDt;
+          if (!b.entered && b.y - b.r > 2) b.entered = true;
+        }
+
+        // 2. Capsule-vs-Capsule exact collisions
+        for (let i = 0; i < bodies.length; i++) {
+          const a = bodies[i];
+          const ca = Math.cos(a.angle);
+          const sa = Math.sin(a.angle);
+          const a1x = a.x - ca * a.halfLen;
+          const a1y = a.y - sa * a.halfLen;
+          const a2x = a.x + ca * a.halfLen;
+          const a2y = a.y + sa * a.halfLen;
+
+          for (let j = i + 1; j < bodies.length; j++) {
+            const b = bodies[j];
+            // Quick broadphase circle reject
+            const maxSpan = a.halfLen + a.r + b.halfLen + b.r;
+            const bdx = b.x - a.x;
+            const bdy = b.y - a.y;
+            if (bdx * bdx + bdy * bdy > maxSpan * maxSpan) continue;
+
+            const cb = Math.cos(b.angle);
+            const sb = Math.sin(b.angle);
+            const b1x = b.x - cb * b.halfLen;
+            const b1y = b.y - sb * b.halfLen;
+            const b2x = b.x + cb * b.halfLen;
+            const b2y = b.y + sb * b.halfLen;
+
+            closestPointsSegments(a1x, a1y, a2x, a2y, b1x, b1y, b2x, b2y, segOut);
+            const p1x = segOut[0];
+            const p1y = segOut[1];
+            const p2x = segOut[2];
+            const p2y = segOut[3];
+
+            const dx = p2x - p1x;
+            const dy = p2y - p1y;
+            const minDist = a.r + b.r;
+            const distSq = dx * dx + dy * dy;
+            if (distSq >= minDist * minDist) continue;
+
+            const dist = Math.sqrt(distSq);
+            const nx = dist > 1e-4 ? dx / dist : 0;
+            const ny = dist > 1e-4 ? dy / dist : 1;
+            const pen = minDist - dist;
+
+            const invMA = i === grabbedIndex ? a.invMass * 0.12 : a.invMass;
+            const invMB = j === grabbedIndex ? b.invMass * 0.12 : b.invMass;
+            const invIA =
+              i === grabbedIndex ? a.invInertia * 0.12 : a.invInertia;
+            const invIB =
+              j === grabbedIndex ? b.invInertia * 0.12 : b.invInertia;
+            const invSum = invMA + invMB;
+            if (invSum <= 0) continue;
+
+            // Positional separation
+            const corr = (pen * 0.82) / invSum;
+            a.x -= nx * corr * invMA;
+            a.y -= ny * corr * invMA;
+            b.x += nx * corr * invMB;
+            b.y += ny * corr * invMB;
+
+            // Rigid-body rotational impulse
+            const cx = (p1x + p2x) * 0.5;
+            const cy = (p1y + p2y) * 0.5;
+            const rax = cx - a.x;
+            const ray = cy - a.y;
+            const rbx = cx - b.x;
+            const rby = cy - b.y;
+
+            const vax = a.vx - a.omega * ray;
+            const vay = a.vy + a.omega * rax;
+            const vbx = b.vx - b.omega * rby;
+            const vby = b.vy + b.omega * rbx;
+            const rvx = vbx - vax;
+            const rvy = vby - vay;
+            const vn = rvx * nx + rvy * ny;
+            if (vn >= 0) continue;
+
+            const raCrossN = rax * ny - ray * nx;
+            const rbCrossN = rbx * ny - rby * nx;
+            const denom =
+              invSum +
+              raCrossN * raCrossN * invIA +
+              rbCrossN * rbCrossN * invIB;
+            const e = Math.abs(vn) > 105 ? (isZeroG ? 0.62 : 0.28) : 0;
+            const jn = (-(1 + e) * vn) / denom;
+
+            a.vx -= jn * nx * invMA;
+            a.vy -= jn * ny * invMA;
+            a.omega -= raCrossN * jn * invIA;
+            b.vx += jn * nx * invMB;
+            b.vy += jn * ny * invMB;
+            b.omega += rbCrossN * jn * invIB;
+
+            // Tangential friction
+            const tx = -ny;
+            const ty = nx;
+            const vt = rvx * tx + rvy * ty;
+            const raCrossT = rax * ty - ray * tx;
+            const rbCrossT = rbx * ty - rby * tx;
+            const tDenom =
+              invSum +
+              raCrossT * raCrossT * invIA +
+              rbCrossT * rbCrossT * invIB;
+            const jt = clamp(-vt / tDenom, -jn * 0.28, jn * 0.28);
+
+            a.vx -= jt * tx * invMA;
+            a.vy -= jt * ty * invMA;
+            a.omega -= raCrossT * jt * invIA;
+            b.vx += jt * tx * invMB;
+            b.vy += jt * ty * invMB;
+            b.omega += rbCrossT * jt * invIB;
+
+            if (Math.abs(vn) > 190) {
+              const bump = Math.min(1, Math.abs(vn) / 620);
+              a.flash = Math.max(a.flash, bump);
+              b.flash = Math.max(b.flash, bump);
+            }
+          }
+        }
+
+        // 3. Wall, floor, and ceiling constraints on both capsule endpoints
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          const effM = i === grabbedIndex ? b.invMass * 0.15 : b.invMass;
+          const effI = i === grabbedIndex ? b.invInertia * 0.15 : b.invInertia;
+          const c = Math.cos(b.angle);
+          const s = Math.sin(b.angle);
+
+          for (const dir of [-1, 1]) {
+            const px = b.x + c * dir * b.halfLen;
+            const py = b.y + s * dir * b.halfLen;
+
+            if (py > pitH - b.r) {
+              resolveWall(b, px, py, 0, -1, py - (pitH - b.r), effM, effI);
+            }
+            if (px < b.r) {
+              resolveWall(b, px, py, 1, 0, b.r - px, effM, effI);
+            } else if (px > pitW - b.r) {
+              resolveWall(b, px, py, -1, 0, px - (pitW - b.r), effM, effI);
+            }
+            if ((b.entered || isZeroG) && py < b.r) {
+              resolveWall(b, px, py, 0, 1, b.r - py, effM, effI);
+            }
+          }
+        }
+      }
+
+      // 4. Write DOM transforms & collision glow flash
+      const flashDecay = Math.exp(-6.5 * dt);
+      for (const b of bodies) {
+        b.flash *= flashDecay;
+        if (b.flash < 0.01) b.flash = 0;
+        b.el.style.transform = `translate3d(${(b.x - b.w * 0.5).toFixed(2)}px, ${(b.y - b.h * 0.5).toFixed(2)}px, 0) rotate(${b.angle.toFixed(4)}rad)`;
+        b.el.style.setProperty("--flash", b.flash.toFixed(2));
+      }
+    };
+
+    gsap.ticker.add(tick);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      ro.disconnect();
+      io.disconnect();
+      pit.removeEventListener("pointerdown", onPointerDown);
+      pit.removeEventListener("pointermove", onPointerMove);
+      pit.removeEventListener("pointerup", releaseGrab);
+      pit.removeEventListener("pointercancel", releaseGrab);
+      pit.removeEventListener("pointerleave", onPointerLeave);
+    };
+  }, [visibleTools]);
+
+  function handleZeroG() {
+    setZeroG((prev) => {
+      const next = !prev;
+      zeroGRef.current = next;
+      if (next) zeroGLiftRef.current();
+      return next;
+    });
+  }
 
   return (
-    <div ref={rootRef} className="tech-stack">
-      <div className="stack-filters" role="group" aria-label="Filter tech stack">
-        <button
-          type="button"
-          className="stack-filter micro"
-          aria-pressed={filter === "all"}
-          onClick={() => {
-            setFilter("all");
-            setActiveTool(null);
-          }}
-        >
-          All <span>{totalCount}</span>
-        </button>
-        {groups.map((group) => (
+    <div className="tech-stack">
+      <div className="stack-toolbar">
+        <div className="stack-filters" role="group" aria-label="Filter tech stack">
           <button
-            key={group.id}
             type="button"
             className="stack-filter micro"
-            aria-pressed={filter === group.id}
-            onClick={() => {
-              setFilter(group.id);
-              setActiveTool(null);
-            }}
+            aria-pressed={filter === "all"}
+            onClick={() => setFilter("all")}
           >
-            {group.shortLabel} <span>{group.items.length}</span>
+            All <span>{totalCount}</span>
           </button>
-        ))}
+          {groups.map((group) => (
+            <button
+              key={group.id}
+              type="button"
+              className="stack-filter micro"
+              aria-pressed={filter === group.id}
+              onClick={() => setFilter(group.id)}
+            >
+              {group.shortLabel} <span>{group.items.length}</span>
+            </button>
+          ))}
+        </div>
+        <div className="stack-actions">
+          <button
+            type="button"
+            className="stack-filter stack-action micro"
+            aria-pressed={zeroG}
+            onClick={handleZeroG}
+          >
+            Zero-G
+          </button>
+          <button
+            type="button"
+            className="stack-filter stack-action micro"
+            onClick={() => shakeRef.current()}
+          >
+            Shake ↻
+          </button>
+        </div>
       </div>
 
-      <div className="stack-groups">
-        {visibleGroups.map((group) => (
-          <section key={group.id} className="stack-group" aria-label={group.label}>
-            <h3 className="micro stack-heading">{group.label}</h3>
-            <div className="stack-grid">
-              {group.items.map((tool) => {
-                const isActive = activeTool === tool.name;
-                return (
-                  <button
-                    key={tool.name}
-                    type="button"
-                    className="stack-tile"
-                    aria-label={tool.name}
-                    data-active={isActive || undefined}
-                    onClick={() => setActiveTool(isActive ? null : tool.name)}
-                    style={
-                      {
-                        "--brand": tool.color,
-                        "--glow":
-                          tool.color === "#FFFFFF" ? "#9890ff" : tool.color,
-                      } as CSSProperties
-                    }
-                  >
-                    {tool.icon}
-                    <span className="stack-tip micro" aria-hidden="true">
-                      {tool.name}
-                    </span>
-                  </button>
-                );
-              })}
+      <div
+        ref={pitRef}
+        className="gravity-pit"
+        data-zero-g={zeroG || undefined}
+        aria-label="Interactive tech stack gravity pit"
+      >
+        <span className="pit-hint micro" aria-hidden="true">
+          {zeroG ? "ZERO GRAVITY · DRAG & BOUNCE" : "GRAVITY PIT · DRAG & THROW"}
+        </span>
+        {visibleTools.map((tool, index) => {
+          const isWhite = tool.color === "#FFFFFF";
+          return (
+            <div
+              key={tool.name}
+              ref={(node) => {
+                pillElsRef.current[index] = node;
+              }}
+              className="gravity-pill"
+              data-pill={tool.name}
+              style={
+                {
+                  "--brand": isWhite ? "#f6f6ff" : tool.color,
+                  "--glow": isWhite ? "#b9b2ff" : tool.color,
+                } as CSSProperties
+              }
+            >
+              <span className="pill-icon" aria-hidden="true">
+                {tool.icon}
+              </span>
+              <span className="pill-name">{tool.name}</span>
             </div>
-          </section>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

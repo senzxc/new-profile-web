@@ -44,6 +44,7 @@ export function ProjectTimeline() {
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
         const line = list.querySelector<HTMLElement>(".timeline-progress");
+        const endDot = list.querySelector<HTMLElement>(".timeline-end-dot");
         const items = Array.from(
           list.querySelectorAll<HTMLElement>(".timeline-item"),
         );
@@ -77,6 +78,19 @@ export function ProjectTimeline() {
             },
           });
         });
+
+        if (endDot) {
+          ScrollTrigger.create({
+            trigger: list,
+            start: "bottom 51%",
+            onEnter: () => {
+              endDot.dataset.active = "true";
+            },
+            onLeaveBack: () => {
+              delete endDot.dataset.active;
+            },
+          });
+        }
       }, list);
 
       ScrollTrigger.refresh();
@@ -91,6 +105,8 @@ export function ProjectTimeline() {
         });
       const line = list.querySelector<HTMLElement>(".timeline-progress");
       if (line) line.style.transform = "scaleY(1)";
+      const endDot = list.querySelector<HTMLElement>(".timeline-end-dot");
+      if (endDot) endDot.dataset.active = "true";
     });
 
     return () => media.revert();
@@ -139,6 +155,7 @@ export function ProjectTimeline() {
           </div>
         </article>
       ))}
+      <span className="timeline-end-dot" aria-hidden="true" />
     </div>
   );
 }
